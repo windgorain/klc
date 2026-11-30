@@ -137,5 +137,6 @@ cd -
 | spf/kapp/dnsblock | DNS过滤 |
 | spf/kapp/dnsdoctor | 将指定域名解析为指定IP地址 |
 | spf/kapp/ipwlist | IP白名单 |
+| spf/kapp/doorbell | 门禁敲门系统 |
 | spf/drivers/snull | 简单的网络设备驱动 |
 
