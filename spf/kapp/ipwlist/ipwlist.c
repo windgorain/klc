@@ -23,27 +23,27 @@ enum {
 
 typedef struct {
     union {
-        U32 ip;    
+        U32 ip;    /* ip网段, 网络序 */
         U8  ip8[4];
     };
     U8 prefix;
 }IPWLIST_S;
 
 typedef struct {
-    U32 ip;         
-    U16 dport;      
-    U8 ip_proto;    
+    U32 ip;         /* IN: 访问者源IP. OUT: 目的IP */
+    U16 dport;      /* 目标Port */
+    U8 ip_proto;    /* IP Protocol */
     U8 dir: 1;
-    U64 drop_time;  
+    U64 drop_time;  /* 访问时间 */
 }IPWLIST_DROP_LOG_S;
 
 typedef struct {
-    U32 in: 1;   
-    U32 out: 1;  
-    U32 proto_all: 1;  
-    U32 proto_udp: 1;  
-    U32 proto_tcp: 1;  
-    U32 syn: 1;  
+    U32 in: 1;   /* 过滤IN方向报文 */
+    U32 out: 1;  /* 过滤OUT方向报文 */
+    U32 proto_all: 1;  /* 过滤所有IP报文 */
+    U32 proto_udp: 1;  /* 过滤UDP报文 */
+    U32 proto_tcp: 1;  /* 过滤TCP报文 */
+    U32 syn: 1;  /* 对于TCP报文, 只处理SYN报文 */
 }IPWLIST_SWITCH_S;
 
 static KLC_NF_REG_S g_ipwlist_nf_ops_in;
@@ -52,28 +52,28 @@ static KLC_NF_REG_S g_ipwlist_nf_ops_out;
 #define IPWLIST_DROP_LOG_MAX (1024*8)
 
 static IPWLIST_DROP_LOG_S g_ipwlist_drop_log[IPWLIST_DROP_LOG_MAX];
-static U32 g_ipwlist_drop_log_idx = 0; 
-static U32 g_ipwlist_drop_log_count = 0; 
+static U32 g_ipwlist_drop_log_idx = 0; /* 指向log可以写入的位置 */
+static U32 g_ipwlist_drop_log_count = 0; /* log条数 */
 static IPWLIST_SWITCH_S g_ipwlist_switch;
 
-
+/* hash因子, 用于保证所有网段hash不冲突, 冲突则加1并重新计算 */
 static U32 g_ipwlist_hash_factor;
 
-
+/* 需要检查的prefix对应的位图. */
 static U64 g_ipwlist_prefixs_bits = 0;
 
-
+/* 白名单网段Hash表, 内容为指向g_ipwlist_cn_list的ID. ID从1开始, 0是无效值 */
 static U16 g_ipwlist_hash[IPWLIST_HASH_BUCKETS][IPWLIST_BUCKET_DEPTH];
 
-
+/* 中国网段IP */
 static IPWLIST_S g_ipwlist_cn_list[] = {
-    
+    /* 内网网段 */
     {.ip8={192,168,0,0}, 16}, 
     {.ip8={172,16,0,0}, 12}, 
     {.ip8={10,0,0,0}, 8}, 
     {.ip8={127,0,0,0}, 8}, 
 
-    
+    /* 国内IP网段 */
 {.ip8={1,0,1,0},24},
 {.ip8={1,0,2,0},23},
 {.ip8={1,0,8,0},21},
@@ -8899,7 +8899,7 @@ static void _ipwlist_drop_log(U8 dir, U32 ip, U8 ip_proto, U16 dport)
     }
 }
 
-
+/* 匹配hash表, 返回匹配的ID, 返回0表示匹配失败 */
 static U32 _ipwlist_match_ip(U32 ip)
 {
     for (U8 prefix=1; prefix <= 32; prefix++) {
@@ -8936,7 +8936,7 @@ static unsigned int _ipwlist_do_filter(U8 dir, IP_HEAD_S *iphdr, U8 ip_proto, U1
     }
 
     if (_ipwlist_match_ip(ip) > 0) {
-        return NF_ACCEPT; 
+        return NF_ACCEPT; /* 匹配白名单 */
     }
 
     _ipwlist_drop_log(dir, ip, ip_proto, dport);
@@ -9099,7 +9099,7 @@ static int _ipwlist_init(void)
         return -1;
     }
 
-    
+    /* 初始化成默认配置 */
     g_ipwlist_switch.in = 1;
     g_ipwlist_switch.proto_all = 1;
     g_ipwlist_switch.syn = 1;

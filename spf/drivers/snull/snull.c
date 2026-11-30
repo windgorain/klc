@@ -14,28 +14,28 @@
 static void * _g_self = NULL;
 static void *g_snull_netdev;
 
-
+/* 打开接口时调用 */
 static int _snull_open(void *dev)
 {
-    netif_start_queue(dev); 
+    netif_start_queue(dev); // 启动发送队列
     return 0;
 }
 
-
+/* 关闭接口时调用 */
 static int _snull_stop(void *dev)
 {
-    netif_stop_queue(dev); 
+    netif_stop_queue(dev); // 停止发送队列
     return 0;
 }
 
-
+/* 发送数据包时调用 —— 这里只做丢弃处理，代表“最简单” */
 static int _snull_xmit(void *skb, void *dev)
 {
     kfree_skb(skb);
     return 0;
 }
 
-
+/* 32位系统上, 传输两个指针分别占用4个字节, 是BPF第一个U64参数的低32位和高32位 */
 static int _snull_xmit32(U64 p1)
 {
     void * skb = (void*)(p1 & 0xffffffff);
@@ -44,7 +44,7 @@ static int _snull_xmit32(U64 p1)
     return _snull_xmit(skb, dev);
 }
 
-
+/* 设备操作集 */
 static KLC_NET_DEV_OPS_S g_snull_netdev_ops = {
     .ndo_open       = _snull_open,
     .ndo_stop       = _snull_stop,
@@ -53,7 +53,7 @@ static KLC_NET_DEV_OPS_S g_snull_netdev_ops = {
 
 static unsigned char g_snull_netdev_opsbuf[1024];
 
-
+/* 模块初始化 */
 static int _snull_init(void)
 {
     int ret;
@@ -62,7 +62,7 @@ static int _snull_init(void)
         g_snull_netdev_ops.ndo_start_xmit = (void*)_snull_xmit32;
     }
 
-    
+    /* 分配一个以太网设备，自动生成随机 MAC */
     g_snull_netdev = alloc_etherdev_mqs(0, 1, 1);
     if (! g_snull_netdev) {
         printf("Error: Alloc netdev failed");
@@ -74,7 +74,7 @@ static int _snull_init(void)
         return -1;
     }
 
-    
+    /* 注册到内核 */
     ret = register_netdev(g_snull_netdev);
     if (ret != 0) {
         printf("Error: Reg netdev failed");
@@ -85,7 +85,7 @@ static int _snull_init(void)
     return 0;
 }
 
-
+/* 模块卸载 */
 static int _snull_exit(void)
 {
     unregister_netdev(g_snull_netdev);

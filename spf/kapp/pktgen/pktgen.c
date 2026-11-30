@@ -13,7 +13,7 @@
 #include "utl/array_bit_opt.h"
 #include "utl/eth_utl.h"
 
-
+/* 注意, 部分驱动不支持burst > 1的模式 */
 #define PKTGEN_BURST_DFT 1
 
 typedef struct {
@@ -59,22 +59,22 @@ static struct sk_buff * _pktgen_fill_packet_ipv4(struct net_device *dev, KLC_NET
     int skb_len = 0;
     int ip_len;
     int udp_len;
-    int data_len = 18; 
+    int data_len = 18; /* 凑够eth payload长度最小46字节 */
 
     struct sk_buff *skb = _pktgen_alloc_skb();
     if (! skb) {
         return NULL;
     }
 
-	ETH_HEADER_S *eth = skb_push(skb, 14); 
+	ETH_HEADER_S *eth = skb_push(skb, 14); /* eth头14字节 */
     skb_len += 14;
-	skb_reset_mac_header(skb);  
+	skb_reset_mac_header(skb);  /* 当前skb->data指向mac头 */
 
     memcpy(eth->stSMac.aucMac, dev_info->dev_addr, MAC_ADDR_LEN);
     memcpy(eth->stDMac.aucMac, g_pktgen_dst_mac, MAC_ADDR_LEN);
     eth->usProto = htons(ETH_P_IP);
 
-    skb_set_network_header(skb, 14); 
+    skb_set_network_header(skb, 14); /* eth头之后是network头 */
 	IP_HEAD_S *iph = skb_put(skb, sizeof(IP_HEAD_S));
     skb_len += sizeof(IP_HEAD_S);
 
@@ -220,7 +220,7 @@ static int _pktgen_start(int argc, char **argv, char *output_buf, int buf_size)
     klc_netdev_get_info(dev, &g_pktgen_devinfo);
 
     if (! (g_pktgen_devinfo.priv_flags & IFF_TX_SKB_SHARING)) {
-        g_pktgen_burst = 1; 
+        g_pktgen_burst = 1; /* 此设备不支持共享skb */
     }
 
     strlcpy(g_pktgen_dev_name, dev_name, sizeof(g_pktgen_dev_name));
@@ -253,7 +253,7 @@ static int _pktgen_stop(void)
         PKTGEN_S *w = _pktgen_get_worker(i);
         void *task = w->task;
         if (task) {
-            kthread_stop(task); 
+            kthread_stop(task); /* 等待线程退出 */
         }
     }
 
@@ -277,7 +277,7 @@ static int _pktgen_set_dst_mac(int argc, char **argv, char *output_buf, int buf_
     return 0;
 }
 
-
+/* 设置突发个数 */
 static int _pktgen_set_burst(int argc, char **argv, char *output_buf, int buf_size)
 {
     char *brust_str = argv[2];
@@ -291,7 +291,7 @@ static int _pktgen_set_burst(int argc, char **argv, char *output_buf, int buf_si
     if ((burst > 1) && (g_pktgen_worker_num)) {
         if (! (g_pktgen_devinfo.priv_flags & IFF_TX_SKB_SHARING)) {
             snprintf(output_buf, buf_size, "The device does not support skb share mode\n");
-            burst = 1; 
+            burst = 1; /* 此设备不支持共享skb */
         }
     }
 

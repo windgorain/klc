@@ -42,7 +42,7 @@ static int _dnsdoctor_find_rule(char *domain)
     return -1;
 }
 
-
+/* 返回dnsname len, 不包含最后的'\0' */
 static int _dnsdoctor_dns_name_len(void *dns_name, void *data_end)
 {
     int data_len = data_end - dns_name;
@@ -105,13 +105,13 @@ static void _dnsdoctor_nf_ipv4_pkt(void *skb)
         return;
     }
 
-    
-    void *dns_name_end = dns_name + dns_name_len + 1; 
+    /* 匹配了, 开始替换指定IP */
+    void *dns_name_end = dns_name + dns_name_len + 1; /* 指向dns_name + '\0'之后 */
     void *answers = dns_name_end + DNS_QST_LEN;
 
     U16 answers_count = ntohs(dns_hdr->usAnCount);
 
-    
+    /* 遍历应答区里的每一条资源记录（RR） */
     for (int i=0; i<answers_count; i++) {
         DNS_RR_S *rr = answers + DNS_RR_NAME_LEN;
         U8 *address = (void*)(rr + 1);
@@ -179,7 +179,7 @@ static void _dnsdoctor_show_rule(OUT char *buf, int buf_size)
 {
     int i;
     int len = 0;
-    int size = buf_size - (sizeof(DNS_BLOCK_MORE_STR) - 1); 
+    int size = buf_size - (sizeof(DNS_BLOCK_MORE_STR) - 1); /* 为最后的MORE留下空间 */
     char tmp[DNSBLOCK_DOMAIN_SIZE];
 
     for (i=0; i<g_dnsdoctor_rule_count; i++) {
@@ -190,7 +190,7 @@ static void _dnsdoctor_show_rule(OUT char *buf, int buf_size)
 
         DNS_DnsName2DomainName(r->domain, tmp, sizeof(tmp));
 
-        if (size <= (len + strlen(tmp) + 22)) { 
+        if (size <= (len + strlen(tmp) + 22)) { /* +22是 ":match_count + \n" 的长度 */
             snprintf(buf + len, buf_size - len, DNS_BLOCK_MORE_STR);
             break;
         }
@@ -199,7 +199,7 @@ static void _dnsdoctor_show_rule(OUT char *buf, int buf_size)
     }
 }
 
-
+/* 设置要替换成的IP */
 static int _dnsdoctor_target_ip(int argc, char **argv, char *buf, int buf_size)
 {
     char *ip_str = argv[2];

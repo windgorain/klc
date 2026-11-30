@@ -143,7 +143,7 @@ static void _dnsblock_show_rule(OUT char *buf, int buf_size)
 {
     int i;
     int len = 0;
-    int size = buf_size - (sizeof(DNS_BLOCK_MORE_STR) - 1); 
+    int size = buf_size - (sizeof(DNS_BLOCK_MORE_STR) - 1); /* 为最后的MORE留下空间 */
     char tmp[DNSBLOCK_DOMAIN_SIZE];
 
     for (i=0; i<g_dnsblock_rule_count; i++) {
@@ -154,7 +154,7 @@ static void _dnsblock_show_rule(OUT char *buf, int buf_size)
 
         DNS_DnsName2DomainName(r->domain, tmp, sizeof(tmp));
 
-        if (size <= (len + strlen(tmp) + 22)) { 
+        if (size <= (len + strlen(tmp) + 22)) { /* +22是 ":match_count + \n" 的长度 */
             snprintf(buf + len, buf_size - len, DNS_BLOCK_MORE_STR);
             break;
         }

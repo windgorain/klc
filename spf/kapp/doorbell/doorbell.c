@@ -9,6 +9,7 @@
 #include "utl/mybpf_xdp_def.h"
 #include "utl/mybpf_xdp_ret.h"
 #include "utl/array_bit_opt.h"
+#include "utl/spinlock_utl.h"
 #include "bpf/tcp_bpf.h"
 #include "bpf/udp_bpf.h"
 #include "spf/klc/klc_sym.h"
@@ -20,8 +21,8 @@
 #define DOORBELL_KNOCK_PORT_DFT 8081
 
 typedef struct {
-    U32 sip; 
-    U32 last_second; 
+    U32 sip; /* 网络序 */
+    U32 last_second; /* 上次敲门时间, 单位秒 */
 }DOORBELL_SIP_S;
 
 typedef struct {
@@ -33,10 +34,11 @@ static int _cuckoo_array_cmp(DOORBELL_SIP_S *node, U32 *key);
 static BOOL_T _cuckoo_array_is_vaild(DOORBELL_SIP_S *node);
 
 static DOORBELL_SIP_S g_cuckoo_array[CUCKOO_ARRAY_BUCKET_NUM][CUCKOO_ARRAY_BUCKET_DEPTH];
-static char g_doorbell_passwd[64]; 
+static char g_doorbell_passwd[64]; /* 敲门密码 */
 static int g_doorbell_passwd_len = 0;
-static U16 g_doorbell_knock_port = 0; 
+static U16 g_doorbell_knock_port = 0; /* 敲门端口 */
 static DOORBELL_PORTS_S g_doorbell_ports;
+static SPINLOCK_S g_doorbell_lock;
 
 #include "utl/cuckoo_array.h"
 
@@ -62,14 +64,14 @@ static BOOL_T _cuckoo_array_is_vaild(DOORBELL_SIP_S *node)
     return FALSE;
 }
 
-
+/* 查找sip对应的node */
 static DOORBELL_SIP_S * _doorbell_find(U32 hash, U32 sip)
 {
     int index = CUCKOO_ARRAY_Find(hash, &sip);
     return CUCKOO_ARRAY_Index2Node(index);
 }
 
-
+/* 添加一个节点 */
 static DOORBELL_SIP_S * _doorbell_add(U32 hash, U32 sip)
 {
     DOORBELL_SIP_S node = {0};
@@ -78,7 +80,7 @@ static DOORBELL_SIP_S * _doorbell_add(U32 hash, U32 sip)
     return CUCKOO_ARRAY_Index2Node(index);
 }
 
-
+/* 删除一个节点 */
 static void _doorbell_del(DOORBELL_SIP_S *n)
 {
     n->sip = 0;
@@ -92,7 +94,7 @@ static BOOL_T _doorbell_check(void *payload, void *payload_end)
         return FALSE;
     }
 
-    
+    /* 查找path起始符 */
     void *start = strnchr(payload, payload_len, '/');
     if (! start) {
         return FALSE;
@@ -100,7 +102,7 @@ static BOOL_T _doorbell_check(void *payload, void *payload_end)
 
     start ++;
 
-    
+    /* 查找path结束符 */
     void *line_end = strnchr(start, payload_end - start, ' ');
     if (! line_end) {
         line_end = strnchr(start, payload_end - start, '\t');
@@ -124,7 +126,7 @@ static BOOL_T _doorbell_check(void *payload, void *payload_end)
     return TRUE;
 }
 
-
+/* 回应synack */
 static inline int _doorbell_reply_syn_ack(MYBPF_XDP_BUFF_S *ctx, TCP_HEAD_S *tcphdr)
 {
     if (XDPTCP_SendSynAck(ctx, tcphdr) < 0) {
@@ -169,10 +171,10 @@ static inline int _doorbell_reply_ok(MYBPF_XDP_BUFF_S *ctx, IP_HEAD_S *iphdr, TC
     data = (void*)(long)ctx->data;
     data_end = (void*)(long)ctx->data_end;
 
-    
+    /* 交换MAC地址 */
     ETHBPF_SwapMac(data);
 
-    
+    /* 设置IP头 */
     IP_HEAD_S *iph = data + sizeof(ETH_HEADER_S);
     iph->usTotlelen = total_len - sizeof(ETH_HEADER_S);
     iph->usTotlelen = htons(iph->usTotlelen);
@@ -180,19 +182,41 @@ static inline int _doorbell_reply_ok(MYBPF_XDP_BUFF_S *ctx, IP_HEAD_S *iphdr, TC
     IPBPF_SwapIP(iph);
     IPBPF_Checksum(iph);
 
-    
+    /* 构造TCP头 */
     U32 pkt_ack = ntohl(seq) + 1;
     TCP_HEAD_S *tcph = (void*)(iph+ 1);
 
     TCPBPF_BuildHeaderNoCrc(tcph, dport, sport, TCP_FLAG_ACK, ack, htonl(pkt_ack));
 
-    
+    /* payload */
     void *payload = (void*)(tcph + 1);
     memcpy(payload, buf, http_len);
 
     tcph->usCrc = CHKSUMBPF_TcpCheckSum(tcph, sizeof(TCP_HEAD_S) + http_len, iphdr->unSrcIp.uiIp, iphdr->unDstIp.uiIp);
 
     return MYBPF_XDP_TX;
+}
+
+static void _doorbell_update_node_locked(U32 hash, U32 sip)
+{
+    DOORBELL_SIP_S *n = _doorbell_find(hash, sip);
+    if (! n) {
+        n = _doorbell_add(hash, sip);
+    }
+
+    if (n) {
+        n->last_second = bpf_ktime_get_ns() / (1000ULL*1000ULL*1000ULL);
+    }
+}
+
+static void _doorbell_update_node(IP_HEAD_S *iphdr)
+{
+    U32 sip = iphdr->unSrcIp.uiIp;
+    U32 hash = JHASH_Word(sip, 0);
+
+    SpinLock_Lock(&g_doorbell_lock);
+    _doorbell_update_node_locked(hash, sip);
+    SpinLock_UnLock(&g_doorbell_lock);
 }
 
 static int _doorbell_knock_doorbell(MYBPF_XDP_BUFF_S *ctx, IP_HEAD_S *iphdr, TCP_HEAD_S *tcphdr)
@@ -217,38 +241,45 @@ static int _doorbell_knock_doorbell(MYBPF_XDP_BUFF_S *ctx, IP_HEAD_S *iphdr, TCP
         return _doorbell_reply_rst(ctx, tcphdr);
     }
 
-    U32 sip = iphdr->unSrcIp.uiIp;
-    U32 hash = JHASH_Word(sip, 0);
-
-    DOORBELL_SIP_S *n = _doorbell_find(hash, sip);
-    if (! n) {
-        n = _doorbell_add(hash, sip);
-    }
-
-    if (n) {
-        n->last_second = bpf_ktime_get_ns() / (1000ULL*1000ULL*1000ULL);
-    }
+    _doorbell_update_node(iphdr);
 
     return _doorbell_reply_ok(ctx, iphdr, tcphdr);
 }
 
-static int _doorbell_do_filter(IP_HEAD_S *iphdr)
+static BOOL_T _doorbell_is_permit_locked(U32 hash, U32 sip, U32 now_second)
 {
-    U32 sip = iphdr->unSrcIp.uiIp;
-    U32 hash = JHASH_Word(sip, 0);
-
     DOORBELL_SIP_S *n = _doorbell_find(hash, sip);
     if (! n) {
-        return MYBPF_XDP_DROP;
+        return FALSE;
     }
 
-    U32 now_second = bpf_ktime_get_ns() / (1000ULL*1000ULL*1000ULL);
-    if ((now_second - n->last_second) > (24*60*60)) { 
+    if ((now_second - n->last_second) > (24*60*60)) { /* 超过一天了, 需要重新敲门 */
         _doorbell_del(n);
-        return MYBPF_XDP_DROP;
+        return FALSE;
     }
 
-    return MYBPF_XDP_PASS;
+    return TRUE;
+}
+
+static BOOL_T _doorbell_is_permit(U32 sip)
+{
+    U32 hash = JHASH_Word(sip, 0);
+    U32 now_second = bpf_ktime_get_ns() / (1000ULL*1000ULL*1000ULL);
+
+    SpinLock_Lock(&g_doorbell_lock);
+    BOOL_T permit = _doorbell_is_permit_locked(hash, sip, now_second);
+    SpinLock_UnLock(&g_doorbell_lock);
+
+    return permit;
+}
+
+static int _doorbell_do_filter(IP_HEAD_S *iphdr)
+{
+    if (_doorbell_is_permit(iphdr->unSrcIp.uiIp)) {
+        return MYBPF_XDP_PASS;
+    }
+
+    return MYBPF_XDP_DROP;
 }
 
 static int _doorbell_input(MYBPF_XDP_BUFF_S *ctx)
@@ -261,7 +292,7 @@ static int _doorbell_input(MYBPF_XDP_BUFF_S *ctx)
     TCP_HEAD_S *tcphdr = TCPBPF_GetTcpHeaderFromIP(iphdr, data_end);
     UDP_HEAD_S *udphdr = UDPBPF_GetUdpHeaderFromIP(iphdr, data_end);
 
-    if ((! tcphdr) && (! udphdr)) { 
+    if ((! tcphdr) && (! udphdr)) { /* 只拦截TCP和UDP */
         return MYBPF_XDP_PASS;
     }
 
@@ -280,13 +311,13 @@ static int _doorbell_input(MYBPF_XDP_BUFF_S *ctx)
     }
 
     if (tcphdr && (! TCP_FLAG_IS_SYN(tcphdr->ucFlag))) {
-        return MYBPF_XDP_PASS; 
+        return MYBPF_XDP_PASS; /* tcp只处理syn报文 */
     }
 
     return _doorbell_do_filter(iphdr);
 }
 
-
+/* 报文入口 */
 SEC_EVOB(SPF_EVOB_EV_XDP, SPF_EVOB_PRI_NORMAL+10)
 static int _doorbell_xdp_fwd(SPF_EVOB_CTX_S *ev, MYBPF_XDP_BUFF_S *ctx)
 {
@@ -493,6 +524,7 @@ int _doorbell_cmd_main(int argc, char **argv, char *output_buf, int buf_size)
 static int _doorbell_event_init(void)
 {
     g_doorbell_knock_port = htons(DOORBELL_KNOCK_PORT_DFT);
+    SpinLock_Init(&g_doorbell_lock);
     return 0;
 }
 
