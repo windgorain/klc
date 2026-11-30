@@ -30,6 +30,7 @@ void klc_print_string(const char *str)
 {
     KO_Print("%s", str);
 }
+
 U32 klc_gfp_flags(int type)
 {
     switch (type) {
@@ -271,6 +272,20 @@ int klc_init_bpf_proto(U64 p1, U64 p2)
     return 0;
 }
 
+void klc_get_flowi4_struct_info(OUT KLC_FLOWI4_STRUCT_INFO_S *info)
+{
+    info->struct_size = sizeof(struct flowi4);
+    info->fl_common_off = offsetof(struct flowi4, __fl_common);
+    info->saddr_off = offsetof(struct flowi4, saddr);
+    info->daddr_off = offsetof(struct flowi4, daddr);
+    info->uli_off = offsetof(struct flowi4, uli);
+
+    info->flowic_proto_off = offsetof(struct flowi4, flowi4_proto);
+    info->flowi4_flags_off = offsetof(struct flowi4, flowi4_flags);
+    info->fl4_sport_off = offsetof(struct flowi4, fl4_sport);
+    info->fl4_dport_off	= offsetof(struct flowi4, fl4_dport);
+}
+
 void klc_get_skb_struct_info(OUT KLC_SKB_STRUCT_INFO_S *info)
 {
     info->struct_size = sizeof(struct sk_buff);
@@ -288,6 +303,7 @@ void klc_get_skb_struct_info(OUT KLC_SKB_STRUCT_INFO_S *info)
     info->data_off = offsetof(struct sk_buff, data);
     info->tail_off = offsetof(struct sk_buff, tail);
     info->users_off = offsetof(struct sk_buff, users);
+    info->dst_off = offsetof(struct sk_buff, _skb_refdst);
 }
 
 int klc_get_skb_info(U64 p1, U64 p2)
@@ -553,6 +569,23 @@ void klc_hard_tx_unlock(U64 p1, U64 p2)
     struct net_device *dev = (void*)(long)p1;
     void *txq = (void*)(long)p2;
     HARD_TX_UNLOCK(dev, txq);
+}
+
+int klc_kernel_read_file_from_path(U64 p1, U64 p2, U64 p3, U64 p4, U64 p5)
+{
+    const char *path = (void*)(long)p1;
+    void **buf = (void*)(long)p2;
+    int id = p5;
+
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 10, 0)
+    loff_t *file_size = (void*)(long)p3;
+    loff_t buf_size = p4;
+    return kernel_read_file_from_path(path, buf, file_size, buf_size, id);
+#else
+    size_t *file_size = (void*)(long)p3;
+    size_t buf_size = p4;
+    return kernel_read_file_from_path(path, 0, buf, buf_size, file_size, id);
+#endif
 }
 
 int KlcKoFunc_Init(void)

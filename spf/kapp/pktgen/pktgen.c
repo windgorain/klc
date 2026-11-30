@@ -205,7 +205,7 @@ static int _pktgen_start(int argc, char **argv, char *output_buf, int buf_size)
     char *dev_name = argv[2];
     int worker_num = _pktgen_parse_worker_num(argc, argv);
 
-    struct net *inet = get_init_net();
+    struct net *inet = klc_get_init_net();
     if (! inet) {
         snprintf(output_buf, buf_size, "Can't get init_net\n");
         return -1;

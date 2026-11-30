@@ -89,10 +89,30 @@ sudo ./klctool run dnsdoctor del rule example.com
 #卸载dnsdoctor
 sudo ./klctool unload instance dnsdoctor
 
-#IP白名单, 只允许特定IP报文进入
+#IP白名单, 只允许中国IP报文访问
 sudo ./klctool load spf spf/kapp/ipwlist.o -r
 #卸载
 sudo ./klctool unload instance ipwlist
+
+#门禁系统, 外部访问者敲门之后才能访问本机
+#门禁系统依赖XDP事件, 加载XDP事件模块
+cd evob_ev
+sudo ./load_xdp_ev.sh 您的网卡名  #门禁将作用在指定网卡上
+cd ..
+#加载门禁系统
+sudo ./klctool load spf spf/kapp/doorbell.o -r
+#设置门禁端口, 不设置则默认为8081
+sudo ./klctool run doorbell checkport 8081
+#设置密码, 不设置则默认密码为空. 以123456密码为例
+sudo ./klctool run doorbell password 123456
+#设置门禁作用端口
+sudo ./klctool run doorbell add port 80    #80端口开启门禁
+sudo ./klctool run doorbell add port 443   #443端口开启门禁
+sudo ./klctool run doorbell add port 1000 2000   #1000-2000端口开启门禁
+#此时从外部就不能再访问对应端口了, 需要敲门后才能访问, 敲门命令如下:
+curl --ipv4 http://地址:8181/123456  #向目标地址的8081端口敲门, 敲门密码为123456
+#卸载门禁
+sudo ./klctool unload instance doorbell
 
 #驱动示例
 sudo ./klctool load spf drivers/snull.o

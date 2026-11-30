@@ -30,6 +30,10 @@ static inline void * UDPBPF_GetUdpHeaderFromIP(void *piph, void *data_end)
 {
     IP_HEAD_S *iph = piph;
 
+    if (! iph) {
+        return NULL;
+    }
+
     if (iph->ucProto != IP_PROTO_UDP) {
         return NULL;
     }

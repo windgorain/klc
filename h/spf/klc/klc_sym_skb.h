@@ -124,20 +124,22 @@ static inline int klc_get_skb_info(struct sk_buff *skb, OUT KLC_SKB_INFO_S *info
 
 static inline KLC_SKB_STRUCT_INFO_S * klc_get_skb_struct_info(void)
 {
-    static KLC_SKB_STRUCT_INFO_S skb_struct_info = {0};
-    static int (*get_skb_struct_info_fn)(void *info) = NULL;
+    static KLC_SKB_STRUCT_INFO_S info = {0};
 
-    if (skb_struct_info.struct_size == 0) {
-        if (! get_skb_struct_info_fn) {
-            get_skb_struct_info_fn = ulc_sys_get_sym("klc_get_skb_struct_info");
-            if (! get_skb_struct_info_fn) {
-                return NULL;
-            }
-        }
-        get_skb_struct_info_fn(&skb_struct_info);
+    if (info.struct_size) {
+        return &info;
     }
 
-    return &skb_struct_info;
+    int (*fn)(void *info) = ulc_sys_get_sym("klc_get_skb_struct_info");
+    if (fn) {
+        fn(&info);
+    }
+
+    if (info.struct_size == 0) {
+        return NULL;
+    }
+
+    return &info;
 }
 
 
@@ -219,6 +221,24 @@ static inline void klc_skb_set_dev(struct sk_buff *skb, void *dev )
     }
 }
 
+
+static inline void * klc_skb_dev(struct sk_buff *skb)
+{
+    KLC_SKB_STRUCT_INFO_S *info = klc_get_skb_struct_info();
+    if (! info) {
+        return NULL;
+    }
+
+    void **ptr = (void*)skb + info->dev_off;
+
+    if (klc_is_sys32()) {
+        long val = *(unsigned int*)ptr;
+        return (void*)val;
+    } else {
+        return *ptr;
+    }
+}
+
 static inline void klc_skb_set_protocol(struct sk_buff *skb, U16 protocol)
 {
     KLC_SKB_STRUCT_INFO_S *info = klc_get_skb_struct_info();
@@ -241,6 +261,23 @@ static inline U16 klc_skb_protocol(struct sk_buff *skb)
     return *ptr;
 }
 
+static inline int klc_skb_set_dst(struct sk_buff *skb, void *dst)
+{
+    KLC_SKB_STRUCT_INFO_S *info = klc_get_skb_struct_info();
+    if ((! info) || (! info->dst_off)) {
+        return -1;
+    }
+
+    if (klc_is_sys32()) {
+        U32 *ptr = (void*)skb + info->dst_off;
+        *ptr = (U32)(long)dst;
+    } else {
+        long *ptr = (void*)skb + info->dst_off;
+        *ptr = (long)dst;
+    }
+
+    return 0;
+}
 
 static inline int klc_skb_add_users(struct sk_buff *skb, int val)
 {
@@ -560,6 +597,25 @@ static inline struct sk_buff * skb_clone(struct sk_buff *skb, unsigned int gfp_f
         return skb_clone_fn32(p1);
     } else {
         return skb_clone_fn(skb, gfp_flag);
+    }
+}
+
+static inline struct sk_buff * skb_copy(struct sk_buff *skb, unsigned int gfp_flag)
+{
+    static void * (*skb_copy_fn)(void *, U16) = NULL;
+    if (! skb_copy_fn) { 
+        skb_copy_fn = ulc_sys_get_sym("skb_copy");
+        if (! skb_copy_fn) {
+            return NULL;
+        }
+    }
+
+    if (klc_is_sys32()) {
+        U64 p1 = (U32)(long)skb; p1 |= (((U64)gfp_flag) << 32);
+        void * (*skb_copy_fn32)(U64) = (void*)skb_copy_fn;
+        return skb_copy_fn32(p1);
+    } else {
+        return skb_copy_fn(skb, gfp_flag);
     }
 }
 

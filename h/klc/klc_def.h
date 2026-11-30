@@ -85,7 +85,20 @@ typedef struct {
     unsigned short data_off; 
     unsigned short tail_off; 
     unsigned short users_off;
+    unsigned short dst_off;
 }KLC_SKB_STRUCT_INFO_S;
+
+typedef struct {
+    unsigned short struct_size;
+    unsigned char fl_common_off;
+    unsigned char saddr_off;
+    unsigned char daddr_off;
+    unsigned char uli_off;
+    unsigned char flowic_proto_off;
+    unsigned char flowi4_flags_off;
+    unsigned char fl4_sport_off;
+    unsigned char fl4_dport_off;
+}KLC_FLOWI4_STRUCT_INFO_S;
 
 typedef struct {
     unsigned char dev_addr[6]; 

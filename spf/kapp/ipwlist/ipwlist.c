@@ -9083,7 +9083,7 @@ static int _ipwlist_init(void)
         return -1;
     }
 
-    inet_net = get_init_net();
+    inet_net = klc_get_init_net();
     if (! inet_net) {
         return -1;
     }
@@ -9109,7 +9109,7 @@ static int _ipwlist_init(void)
 
 static int _ipwlist_fini(void)
 {
-    void *inet_net = get_init_net();
+    void *inet_net = klc_get_init_net();
     if (inet_net) {
         nf_unregister_net_hooks(inet_net, &g_ipwlist_nf_ops_in, 1);
         nf_unregister_net_hooks(inet_net, &g_ipwlist_nf_ops_out, 1);
@@ -9119,7 +9119,7 @@ static int _ipwlist_fini(void)
 }
 
 SEC(SPF_SEC_EVENT)
-int _nf_event(U32 event)
+int _ipwlist_event(U32 event)
 {
     switch (event) {
         case SPF_EVENT_INIT: return _ipwlist_init();

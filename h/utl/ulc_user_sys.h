@@ -176,8 +176,8 @@ static int (*_ulc_evob_notify)(U32 event, MYBPF_PARAM_S *p) = (void*)ULC_ID_EVOB
     })
 
 
-#define ulc_evob_notify(_err_ret, _event, ...) ({ \
-    MYBPF_PARAM_S _p = {0}; _p.bpf_ret = (_err_ret); \
+#define ulc_evob_notify(_dft_ret, _event, ...) ({ \
+    MYBPF_PARAM_S _p = {0}; _p.bpf_ret = (_dft_ret); \
     _p.p[0] = (long)BS_ARG_GET(1, ##__VA_ARGS__); \
     _p.p[1] = (long)BS_ARG_GET(2, ##__VA_ARGS__); \
     _p.p[2] = (long)BS_ARG_GET(3, ##__VA_ARGS__); \

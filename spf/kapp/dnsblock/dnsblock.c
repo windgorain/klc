@@ -106,7 +106,7 @@ static int _dnsblock_init(void)
     int ret;
     void *inet_net;
 
-    inet_net = get_init_net();
+    inet_net = klc_get_init_net();
     if (! inet_net) {
         return -1;
     }
@@ -121,7 +121,7 @@ static int _dnsblock_init(void)
 
 static int _dnsblock_fini(void)
 {
-    void *inet_net = get_init_net();
+    void *inet_net = klc_get_init_net();
     if (inet_net) {
         nf_unregister_net_hooks(inet_net, &g_dnsblock_nf_ops, 1);
     }

@@ -86,6 +86,12 @@ static inline void TCPBPF_SwapPort(TCP_HEAD_S *tcp_hdr)
     tcp_hdr->usSrcPort = tmp;
 }
 
+
+static inline void * TCPBPF_Payload(TCP_HEAD_S *tcp_hdr)
+{
+    return (void*)tcp_hdr + TCP_HEAD_LEN(tcp_hdr);
+}
+
 #ifdef __cplusplus
 }
 #endif

@@ -14,7 +14,7 @@ extern "C" {
 struct net;
 
 
-static inline void * get_init_net(void)
+static inline void * klc_get_init_net(void)
 {
     static void *init_net = NULL;
     if (!init_net) { init_net = ulc_sys_get_sym("init_net"); }

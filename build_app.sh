@@ -45,6 +45,10 @@ cd spf/kapp/ipwlist
 make
 cd - > /dev/null
 
+cd spf/kapp/doorbell
+make
+cd - > /dev/null
+
 cd spf/drivers/snull
 make
 cd - > /dev/null

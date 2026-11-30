@@ -90,6 +90,26 @@ sudo ./klctool load spf spf/kapp/ipwlist.o -r
 #unload
 sudo ./klctool unload instance ipwlist
 
+#doorbell system, External visitors can only access this device after knocking
+#doorbell system relies on XDP events, so load the XDP event module.
+cd evob_ev
+sudo ./load_xdp_ev.sh 您的网卡名  #门禁将作用在指定网卡上
+cd ..
+#load doorbell system
+sudo ./klctool load spf spf/kapp/doorbell.o -r
+#set doorbell check port, default 8081
+sudo ./klctool run doorbell checkport 8081
+#set password
+sudo ./klctool run doorbell password 123456
+#set ports
+sudo ./klctool run doorbell add port 80          #Port 80 opens doorbell
+sudo ./klctool run doorbell add port 443         #Port 443 opens doorbell
+sudo ./klctool run doorbell add port 1000 2000   #Ports 1000-2000 opens doorbell
+#the corresponding port can no longer be accessed from the outside; you need to knock before you can access it:
+curl --ipv4 http://地址:8181/123456  #Knock on port 8081 of the target address, the knock password is 123456
+#unload doorbell
+sudo ./klctool unload instance doorbell
+
 #Driver Example
 sudo ./klctool load spf drivers/snull.o
 sudo ./klctool load spf drivers/snull.o -i snull2
@@ -113,5 +133,6 @@ cd -
 | spf/kapp/dnsblock | DNS Filter |
 | spf/kapp/dnsdoctor | Map a specific domain name to a specific IP address |
 | spf/kapp/ipwlist | IP white list |
+| spf/kapp/doorbell | doorbell system |
 | spf/drivers/snull | Simple network device driver |
 

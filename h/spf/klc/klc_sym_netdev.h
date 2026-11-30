@@ -62,6 +62,7 @@ enum netdev_priv_flags {
 
 struct net_device; 
 struct netdev_queue;
+struct net;
 
 
 
@@ -190,6 +191,19 @@ void klc_hard_tx_unlock(struct net_device *dev, void *txq)
     }
 
     klc_hard_tx_unlock_fn(dev, txq);
+}
+
+struct net * dev_net(const struct net_device *dev)
+{
+    static void * (*dev_net_fn)(const void *) = NULL;
+    if (!dev_net_fn) {
+        dev_net_fn = ulc_sys_get_sym("dev_net");
+        if (! dev_net_fn) {
+            return NULL;
+        }
+    }
+
+    return dev_net_fn(dev);
 }
 
 #ifdef __cplusplus

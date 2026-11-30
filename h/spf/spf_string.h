@@ -16,12 +16,20 @@ extern "C" {
 #define memcpy _spf_memcpy
 #define memchr _spf_memchr
 #define memmove _spf_memmove
+#ifndef tolower 
+#define tolower _spf_tolower
+#endif
 #define strlen _spf_strlen
 #define strnlen _spf_strnlen
+#define strnchr _spf_strnchr
 #define strnstr _spf_strnstr
 #define strstr _spf_strstr
 #define strcmp _spf_strcmp
 #define strncmp _spf_strncmp
+#define strncasecmp _spf_strncasecmp
+#ifndef strnicmp
+#define strnicmp _spf_strncasecmp
+#endif
 #define strcpy _spf_strcpy
 #define strlcpy _spf_strlcpy
 #define strscpy _spf_strscpy
@@ -90,6 +98,17 @@ static inline void * memmove(void *dest, const void *src, size_t count)
 	return dest;
 }
 
+int _spf_isupper(int c)
+{
+	return (unsigned)c-'A' < 26;
+}
+
+int _spf_tolower(int c)
+{
+	if (_spf_isupper(c)) return c | 32;
+	return c;
+}
+
 static inline size_t strlen(const char *s)
 {
 	const char *sc;
@@ -103,6 +122,14 @@ static inline size_t strnlen(const char *a, size_t max_len)
 {
     const char *end = memchr(a, '\0', max_len);
     return end ? end - (char*)a : max_len;
+}
+
+static inline char * strnchr(const char *s, size_t count, int c)
+{
+	for (; count-- && *s != '\0'; ++s)
+		if (*s == (char)c)
+			return (char *)s;
+	return NULL;
 }
 
 static inline char *strnstr(const char *s1, const char *s2, size_t len)
@@ -168,6 +195,32 @@ static inline int strncmp(const char *cs, const char *ct, size_t count)
 		count--;
 	}
 	return 0;
+}
+
+int strncasecmp(const char *s1, const char *s2, size_t len)
+{
+	
+	unsigned char c1, c2;
+
+	if (!len)
+		return 0;
+
+	do {
+		c1 = *s1++;
+		c2 = *s2++;
+		if (!c1 || !c2) {
+			break;
+        }
+		if (c1 == c2) {
+			continue;
+        }
+		c1 = _spf_tolower(c1);
+		c2 = _spf_tolower(c2);
+		if (c1 != c2)
+			break;
+	} while (--len);
+
+	return (int)c1 - (int)c2;
 }
 
 static inline size_t strspn(const char *s, const char *accept)

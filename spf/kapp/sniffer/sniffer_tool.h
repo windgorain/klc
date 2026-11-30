@@ -33,10 +33,10 @@ static inline void _sniffer_print(LSTR_S *str, int dir)
 static void _sniffer_show_ports(OUT char *buf, int buf_size, SNIFFER_PORTS_S *ports)
 {
     int i;
-    int len;
+    int len = 0;
     int count = 0;
-
-    len = snprintf(buf, buf_size, "Sniffer ports:\n");
+    U16 begin = 0;
+    char line_first = ' ';
 
     for (i=1; i<65536; i++) {
         if (buf_size < len + 50) {
@@ -44,11 +44,31 @@ static void _sniffer_show_ports(OUT char *buf, int buf_size, SNIFFER_PORTS_S *po
         }
 
         if (ArrayBit_Test(ports->port_bitmap, htons(i))) {
+            if (! begin) {
+                begin = i;
+            }
+            continue;
+        } else if (begin) {
+            if (begin + 1 == i) {
+                len += snprintf(buf + len, buf_size - len, "%c%u", line_first, begin);
+            } else {
+                len += snprintf(buf + len, buf_size - len, "%c%u-%u", line_first, begin, i-1);
+            }
+            line_first = ',';
+            begin = 0;
             count ++;
-            len += snprintf(buf + len, buf_size - len, " %u", i);
             if (count % 8 == 0) {
                 len += snprintf(buf + len, buf_size - len, "\n");
+                line_first = ' ';
             }
+        }
+    }
+
+    if (begin) {
+        if (begin == 65535) {
+            len += snprintf(buf + len, buf_size - len, "%c65535", line_first);
+        } else {
+            len += snprintf(buf + len, buf_size - len, "%c%u-65535", line_first, begin);
         }
     }
 
@@ -87,7 +107,7 @@ static void _sniffer_cmd_help(char *buf, int buf_size)
 static void _sniffer_set_port(int argc, char **argv, char *output_buf, int buf_size, SNIFFER_PORTS_S *ports)
 {
     char *min_port_str = (argc > 3) ? argv[3] : "0";
-    char *max_port_str = (argc > 4) ? argv[4] : "0";
+    char *max_port_str = (argc > 4) ? argv[4] : min_port_str;
     U16 min_port = atoi(min_port_str);
     U16 max_port = atoi(max_port_str);
 
@@ -103,7 +123,7 @@ static void _sniffer_set_port(int argc, char **argv, char *output_buf, int buf_s
 static void _sniffer_add_port(int argc, char **argv, char *output_buf, int buf_size, SNIFFER_PORTS_S *ports)
 {
     char *min_port_str = (argc > 3) ? argv[3] : "0";
-    char *max_port_str = (argc > 4) ? argv[4] : "0";
+    char *max_port_str = (argc > 4) ? argv[4] : min_port_str;
     U16 min_port = atoi(min_port_str);
     U16 max_port = atoi(max_port_str);
 
@@ -119,7 +139,7 @@ static void _sniffer_add_port(int argc, char **argv, char *output_buf, int buf_s
 static void _sniffer_del_port(int argc, char **argv, char *output_buf, int buf_size, SNIFFER_PORTS_S *ports)
 {
     char *min_port_str = (argc > 3) ? argv[3] : "0";
-    char *max_port_str = (argc > 4) ? argv[4] : "0";
+    char *max_port_str = (argc > 4) ? argv[4] : min_port_str;
     U16 min_port = atoi(min_port_str);
     U16 max_port = atoi(max_port_str);
 
