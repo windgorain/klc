@@ -304,9 +304,9 @@ static void _doorbell_cmd_help(char *buf, int buf_size)
             " show checkport                - show checkport\n"
             " password STRING               - set password\n"
             " checkport PORT                - use this port to check password\n"
-            " add port min-port max-port    - add port range\n"
-            " del port min-port max-port    - del port range\n"
-            " set port min-port max-port    - set port range\n");
+            " add port min-port [max-port]  - add port range\n"
+            " del port min-port [max-port]  - del port range\n"
+            " set port min-port [max-port]  - set port range\n");
 }
 
 static void _doorbell_show_ports(OUT char *buf, int buf_size)
