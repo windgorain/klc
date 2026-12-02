@@ -19,6 +19,7 @@
 #define CUCKOO_ARRAY_BUCKET_DEPTH (16)
 
 #define DOORBELL_KNOCK_PORT_DFT 8081
+#define DOORBELL_OLD_AGE (24 * 60 * 60) /* 老化时间, 秒 */
 
 typedef struct {
     U32 sip; /* 网络序 */
@@ -42,6 +43,12 @@ static SPINLOCK_S g_doorbell_lock;
 
 #include "utl/cuckoo_array.h"
 
+/* 删除一个节点 */
+static inline void _doorbell_del(DOORBELL_SIP_S *n)
+{
+    n->sip = 0;
+}
+
 static U32 _cuckoo_array_hash_by_node(DOORBELL_SIP_S*node)
 {
     return JHASH_Word(node->sip, 0);
@@ -58,10 +65,17 @@ static int _cuckoo_array_cmp(DOORBELL_SIP_S *node, U32 *key)
 
 static BOOL_T _cuckoo_array_is_vaild(DOORBELL_SIP_S *node)
 {
-    if (node->sip) {
-        return TRUE;
+    if (! node->sip) {
+        return FALSE;
     }
-    return FALSE;
+
+    U32 now_second = bpf_ktime_get_ns() / (1000ULL*1000ULL*1000ULL);
+    if ((now_second - node->last_second) > DOORBELL_OLD_AGE) { /* 超过一天了, 也无效了 */
+        _doorbell_del(node);
+        return FALSE;
+    }
+
+    return TRUE;
 }
 
 /* 查找sip对应的node */
@@ -78,12 +92,6 @@ static DOORBELL_SIP_S * _doorbell_add(U32 hash, U32 sip)
     node.sip = sip;
     int index = CUCKOO_ARRAY_Add(hash, &node);
     return CUCKOO_ARRAY_Index2Node(index);
-}
-
-/* 删除一个节点 */
-static void _doorbell_del(DOORBELL_SIP_S *n)
-{
-    n->sip = 0;
 }
 
 static BOOL_T _doorbell_check(void *payload, void *payload_end)
@@ -253,7 +261,7 @@ static BOOL_T _doorbell_is_permit_locked(U32 hash, U32 sip, U32 now_second)
         return FALSE;
     }
 
-    if ((now_second - n->last_second) > (24*60*60)) { /* 超过一天了, 需要重新敲门 */
+    if ((now_second - n->last_second) > DOORBELL_OLD_AGE) { /* 超过一天了, 需要重新敲门 */
         _doorbell_del(n);
         return FALSE;
     }
@@ -318,7 +326,7 @@ static int _doorbell_input(MYBPF_XDP_BUFF_S *ctx)
 }
 
 /* 报文入口 */
-SEC_EVOB(SPF_EVOB_EV_XDP, SPF_EVOB_PRI_NORMAL+10)
+SEC_EVOB(SPF_EVOB_EV_XDP, 2000010)
 static int _doorbell_xdp_fwd(SPF_EVOB_CTX_S *ev, MYBPF_XDP_BUFF_S *ctx)
 {
     int ret = _doorbell_input(ctx);

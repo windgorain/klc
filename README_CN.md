@@ -44,10 +44,10 @@ cd ../samples/luaxdp/
 cd -
 sudo ./samples/test_luaxdp.sh eth0
 
-#监控本机请求的HTTP域名, 并将进程名/进程号/域名打印出来 
+#监控出向和入向的HTTP请求, 并将进程名/进程号/域名打印出来 
 sudo ./spf/kapp/http_sniffer_load.sh
 
-#监控本机请求的SSL域名, 并将进程名/进程号/域名打印出来 
+#监控出向和入向的SSL请求, 并将进程名/进程号/SNI打印出来 
 sudo ./spf/kapp/sni_sniffer_load.sh
 
 #内核发送测试报文 
@@ -67,7 +67,7 @@ sudo ./klctool unload instance pktgen
 
 #DNS过滤
 sudo ./klctool load spf spf/kapp/dnsblock.o -r
-#添加规则
+#添加黑名单规则, 阻断对example.com及其子域名的解析
 sudo ./klctool run dnsblock add rule example.com
 #显示规则, 显示格式为"域名 : 匹配次数"
 sudo ./klctool run dnsblock show rule
@@ -80,7 +80,7 @@ sudo ./klctool unload instance dnsblock
 sudo ./klctool load spf spf/kapp/dnsdoctor.o -r
 #设置IP地址
 sudo ./klctool run dnsdoctor ip 1.1.1.1
-#添加域名规则
+#添加域名规则, 将example.com及其子域名解析为指定IP
 sudo ./klctool run dnsdoctor add rule example.com
 #显示规则, 显示格式为"域名 : 匹配次数"
 sudo ./klctool run dnsdoctor show rule

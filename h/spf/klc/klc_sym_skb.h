@@ -460,6 +460,48 @@ static inline void * skb_push(struct sk_buff *skb, unsigned int len)
 }
 
 
+static inline void skb_trim(struct sk_buff *skb, unsigned int len)
+{
+    static void (*skb_trim_fn)(struct sk_buff *skb, unsigned int len) = NULL;
+
+    if (! skb_trim_fn) {
+        skb_trim_fn = ulc_sys_get_sym("skb_trim");
+        if (! skb_trim_fn) {
+            return;
+        }
+    }
+
+    if (klc_is_sys32()) {
+        U64 p1 = (U32)(long)skb; p1 |= (((U64)len) << 32);
+        void (*skb_trim_fn32)(U64) = (void*)skb_trim_fn;
+        skb_trim_fn32(p1);
+    } else {
+        skb_trim_fn(skb, len);
+    }
+}
+
+
+static inline int pskb_trim(struct sk_buff *skb, unsigned int len)
+{
+    static int (*pskb_trim_fn)(struct sk_buff *skb, unsigned int len) = NULL;
+
+    if (! pskb_trim_fn) {
+        pskb_trim_fn = ulc_sys_get_sym("pskb_trim");
+        if (! pskb_trim_fn) {
+            return -1;
+        }
+    }
+
+    if (klc_is_sys32()) {
+        U64 p1 = (U32)(long)skb; p1 |= (((U64)len) << 32);
+        int (*pskb_trim_fn32)(U64) = (void*)pskb_trim_fn;
+        return pskb_trim_fn32(p1);
+    } else {
+        return pskb_trim_fn(skb, len);
+    }
+}
+
+
 static inline void skb_reset_network_header(struct sk_buff *skb)
 {
     static void (*skb_reset_network_header_fn)(void *) = NULL;

@@ -53,7 +53,7 @@ static BOOL_T _dnsblock_match_rule(void *dns_name, void *data_end)
 
     for (int i=0; i<g_dnsblock_rule_count; i++) {
         DNSBLOCK_RULE_S *r = &g_dnsblock_blacklist[i];
-        if ((dns_name_len >= r->domain_len) && (strstr(dns_name, r->domain))) {
+        if ((dns_name_len >= r->domain_len) && (strstr(dns_name, r->domain))) { /* 匹配后缀 */
             r->match_count ++;
             return TRUE;
         }
@@ -132,9 +132,9 @@ static int _dnsblock_fini(void)
 static void _dnsblock_cmd_help(char *buf, int buf_size)
 {
     snprintf(buf, buf_size, "Usage:\n"
-            " show rule\n"
-            " add rule DOMAIN\n"
-            " del rule DOMAIN\n");
+            " show rule         - show rules\n"
+            " add rule DOMAIN   - block DOMAIN and it's sub domains\n"
+            " del rule DOMAIN   - delete rule\n");
 }
 
 #define DNS_BLOCK_MORE_STR "MORE...\n"

@@ -43,7 +43,7 @@ sudo ./samples/test_luaxdp.sh eth0
 # Monitor HTTP requests on this machine, and print out the process name/PID/domain
 sudo ./spf/kapp/http_sniffer_load.sh
 
-#Monitor SSL requested by the local machine, and print out the process name/PID/domain
+#Monitor SSL requests on this machine, and print out the process name/PID/SNI
 sudo ./spf/kapp/sni_sniffer_load.sh
 
 #load kernel pktgen
