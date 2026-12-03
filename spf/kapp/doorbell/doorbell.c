@@ -13,7 +13,6 @@
 #include "bpf/tcp_bpf.h"
 #include "bpf/udp_bpf.h"
 #include "spf/klc/klc_sym.h"
-#include "spf/xdp/xdp_tcp_spf.h"
 
 #define CUCKOO_ARRAY_BUCKET_NUM   (1024*64)
 #define CUCKOO_ARRAY_BUCKET_DEPTH (16)
@@ -134,77 +133,6 @@ static BOOL_T _doorbell_check(void *payload, void *payload_end)
     return TRUE;
 }
 
-/* 回应synack */
-static inline int _doorbell_reply_syn_ack(MYBPF_XDP_BUFF_S *ctx, TCP_HEAD_S *tcphdr)
-{
-    if (XDPTCP_SendSynAck(ctx, tcphdr) < 0) {
-        return MYBPF_XDP_DROP;
-    }
-    return MYBPF_XDP_TX;
-}
-
-static inline int _doorbell_reply_rst(MYBPF_XDP_BUFF_S *ctx, TCP_HEAD_S *tcphdr)
-{
-    if (XDPTCP_SendRst(ctx, tcphdr) < 0) {
-        return MYBPF_XDP_DROP;
-    }
-    return MYBPF_XDP_TX;
-}
-
-static inline int _doorbell_reply_ok(MYBPF_XDP_BUFF_S *ctx, IP_HEAD_S *iphdr, TCP_HEAD_S *tcphdr)
-{
-    char buf[128];
-    U16 sport = tcphdr->usSrcPort;
-    U16 dport = tcphdr->usDstPort;
-    U32 seq = tcphdr->ulSequence;
-    U32 ack = tcphdr->ulAckSequence;
-    void *data = (void*)(long)ctx->data;
-    void *data_end = (void*)(long)ctx->data_end;
-    int data_len = data_end - data;
-
-    int http_len = snprintf(buf, sizeof(buf),
-            "HTTP/1.1 200 OK\r\n"
-            "Connection: keep-alive\r\n"
-            "Content-Length: 6\r\n\r\n" 
-            "OK!!\r\n");
-
-    int total_len = sizeof(ETH_HEADER_S) + sizeof(IP_HEAD_S) + sizeof(TCP_HEAD_S) + http_len;
-
-    if (data_len != total_len) {
-        if (bpf_xdp_adjust_tail(ctx, total_len - data_len) < 0) {
-            return MYBPF_XDP_DROP;
-        }
-    }
-
-    data = (void*)(long)ctx->data;
-    data_end = (void*)(long)ctx->data_end;
-
-    /* 交换MAC地址 */
-    ETHBPF_SwapMac(data);
-
-    /* 设置IP头 */
-    IP_HEAD_S *iph = data + sizeof(ETH_HEADER_S);
-    iph->usTotlelen = total_len - sizeof(ETH_HEADER_S);
-    iph->usTotlelen = htons(iph->usTotlelen);
-    IP_SET_HEAD_LEN(iph, sizeof(*iph));
-    IPBPF_SwapIP(iph);
-    IPBPF_Checksum(iph);
-
-    /* 构造TCP头 */
-    U32 pkt_ack = ntohl(seq) + 1;
-    TCP_HEAD_S *tcph = (void*)(iph+ 1);
-
-    TCPBPF_BuildHeaderNoCrc(tcph, dport, sport, TCP_FLAG_ACK, ack, htonl(pkt_ack));
-
-    /* payload */
-    void *payload = (void*)(tcph + 1);
-    memcpy(payload, buf, http_len);
-
-    tcph->usCrc = CHKSUMBPF_TcpCheckSum(tcph, sizeof(TCP_HEAD_S) + http_len, iphdr->unSrcIp.uiIp, iphdr->unDstIp.uiIp);
-
-    return MYBPF_XDP_TX;
-}
-
 static void _doorbell_update_node_locked(U32 hash, U32 sip)
 {
     DOORBELL_SIP_S *n = _doorbell_find(hash, sip);
@@ -227,31 +155,32 @@ static void _doorbell_update_node(IP_HEAD_S *iphdr)
     SpinLock_UnLock(&g_doorbell_lock);
 }
 
-static int _doorbell_knock_doorbell(MYBPF_XDP_BUFF_S *ctx, IP_HEAD_S *iphdr, TCP_HEAD_S *tcphdr)
+static int _doorbell_knock_data_in(void *payload, int payload_len, OUT void *reply, int reply_size, void *ud)
 {
-    if (TCP_FLAG_IS_SYN(tcphdr->ucFlag)) {
-        return _doorbell_reply_syn_ack(ctx, tcphdr);
-    }
+    IP_HEAD_S *iphdr = ud;
 
-    if (TCP_FLAG_IS_FIN(tcphdr->ucFlag)) {
-        return _doorbell_reply_rst(ctx, tcphdr);
-    }
-
-    int tcp_total_len = MIN(IPBPF_PayloadLen(iphdr), ctx->data_end - (void*)tcphdr);
-    void *payload = TCPBPF_Payload(tcphdr);
-    int tcp_payload_len = tcp_total_len - TCP_HEAD_LEN(tcphdr);
-
-    if (tcp_payload_len <= 0) {
-        return MYBPF_XDP_DROP;
-    }
-
-    if (! _doorbell_check(payload, payload + tcp_payload_len)) {
-        return _doorbell_reply_rst(ctx, tcphdr);
+    if (! _doorbell_check(payload, payload + payload_len)) {
+        return -1;
     }
 
     _doorbell_update_node(iphdr);
+    
+    int reply_len = snprintf(reply, reply_size,
+            "HTTP/1.1 200 OK\r\n"
+            "Connection: keep-alive\r\n"
+            "Content-Length: 5\r\n\r\n" 
+            "OK!\r\n");
 
-    return _doorbell_reply_ok(ctx, iphdr, tcphdr);
+    if (reply_len >= reply_size) {
+        return -1;
+    }
+
+    return reply_len;
+}
+
+static int _doorbell_knock_doorbell(MYBPF_XDP_BUFF_S *ctx, IP_HEAD_S *iphdr, TCP_HEAD_S *tcphdr)
+{
+    return ulc_namefunc_run(MYBPF_XDP_DROP, "xdptcp.input", ctx, iphdr, tcphdr, _doorbell_knock_data_in, iphdr);
 }
 
 static BOOL_T _doorbell_is_permit_locked(U32 hash, U32 sip, U32 now_second)
