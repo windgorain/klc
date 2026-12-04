@@ -304,6 +304,13 @@ void klc_get_skb_struct_info(OUT KLC_SKB_STRUCT_INFO_S *info)
     info->tail_off = offsetof(struct sk_buff, tail);
     info->users_off = offsetof(struct sk_buff, users);
     info->dst_off = offsetof(struct sk_buff, _skb_refdst);
+    info->skb_iif_off = offsetof(struct sk_buff, skb_iif);
+    info->queue_mapping_off = offsetof(struct sk_buff, queue_mapping);
+    info->tc_index_off = offsetof(struct sk_buff, tc_index);
+    info->vlan_proto_off = offsetof(struct sk_buff, vlan_proto);
+    info->vlan_tci_off = offsetof(struct sk_buff, vlan_tci);
+    info->hash_off = offsetof(struct sk_buff, hash);
+    info->napi_id_off = offsetof(struct sk_buff, napi_id);
 }
 
 int klc_get_skb_info(U64 p1, U64 p2)
@@ -329,8 +336,9 @@ int klc_get_skb_info(U64 p1, U64 p2)
     info->napi_id = skb->napi_id;
     info->priority = skb->priority;
     info->data = (u64)(unsigned long)skb->data;
+    info->tail = (u64)(unsigned long)skb_tail_pointer(skb);
     info->head = (u64)(unsigned long)skb->head;
-    info->end = (u64)(unsigned long)skb->end;
+    info->end = (u64)(unsigned long)skb_end_pointer(skb);
 
     return 0;
 }
@@ -456,15 +464,21 @@ int klc_init_netdev(U64 p1, U64 p2, U64 p3, U64 p4)
     return 0;
 }
 
+int klc_get_netdev_struct_info(OUT KLC_NETDEV_STRUCT_INFO_S *info)
+{
+    info->struct_size = sizeof(struct net_device);
+    info->ifindex_off = offsetof(struct net_device, ifindex);
+    info->real_num_tx_queues_off = offsetof(struct net_device, real_num_tx_queues);
+    info->dev_addr_off = offsetof(struct net_device, dev_addr);
+
+    return 0;
+}
+
 int klc_netdev_get_info(U64 p1, U64 p2)
 {
     struct net_device *dev = (void*)(long)p1;
     OUT KLC_NETDEV_INFO_S *info = (void*)(long)p2;
-
     info->priv_flags = dev->priv_flags;
-    info->real_num_tx_queues = dev->real_num_tx_queues;
-    ether_addr_copy(info->dev_addr, dev->dev_addr);
-
     return 0;
 }
 

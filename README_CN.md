@@ -100,7 +100,7 @@ cd evob_ev
 sudo ./load_xdp_ev.sh 您的网卡名  #门禁将作用在指定网卡上
 cd ..
 #加载门禁系统
-sudo ./klctool load spf spf/kapp/doorbell.o -r
+sudo ./klctool load spf samples/doorbell.o -r
 #设置门禁端口, 不设置则默认为8081
 sudo ./klctool run doorbell checkport 8081
 #设置密码, 不设置则默认密码为空. 以123456密码为例
@@ -132,11 +132,11 @@ cd -
 | samples/tcp_echo| kernel TCP Echo |
 | samples/klua | 在内核中打印LUA信息 |
 | samples/luaxdp | 在XDP程序中使用LUA |
+| samples/doorbell | 门禁敲门系统 |
 | spf/kapp/sniffer | 监控本机请求的HTTP域名, 并将进程名/进程号/域名打印出来 |
 | spf/kapp/pktgen | 内核发包工具 |
 | spf/kapp/dnsblock | DNS过滤 |
 | spf/kapp/dnsdoctor | 将指定域名解析为指定IP地址 |
 | spf/kapp/ipwlist | IP白名单 |
-| spf/kapp/doorbell | 门禁敲门系统 |
 | spf/drivers/snull | 简单的网络设备驱动 |
 

@@ -96,7 +96,7 @@ cd evob_ev
 sudo ./load_xdp_ev.sh 您的网卡名  #门禁将作用在指定网卡上
 cd ..
 #load doorbell system
-sudo ./klctool load spf spf/kapp/doorbell.o -r
+sudo ./klctool load spf samples/doorbell.o -r
 #set doorbell check port, default 8081
 sudo ./klctool run doorbell checkport 8081
 #set password
@@ -128,11 +128,11 @@ cd -
 | samples/tcp_echo| kernel TCP Echo |
 | samples/klua | Print LUA info in the kernel |
 | samples/luaxdp | Use LUA in XDP programs |
+| samples/doorbell | doorbell system |
 | spf/kapp/sniffer | Monitor HTTP requested by the local machine, and print the process name/ID/domain |
 | spf/kapp/pktgen | kernel sending packet tool |
 | spf/kapp/dnsblock | DNS Filter |
 | spf/kapp/dnsdoctor | Map a specific domain name to a specific IP address |
 | spf/kapp/ipwlist | IP white list |
-| spf/kapp/doorbell | doorbell system |
 | spf/drivers/snull | Simple network device driver |
 

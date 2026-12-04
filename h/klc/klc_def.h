@@ -63,9 +63,10 @@ typedef struct {
     unsigned int napi_id;
     unsigned int priority;
 
-    unsigned long long data;
-    unsigned long long head;
-    unsigned long long end;
+    unsigned long long data;   
+    unsigned long long tail;  
+    unsigned long long head;  
+    unsigned long long end;   
 }KLC_SKB_INFO_S;
 
 typedef struct {
@@ -86,6 +87,13 @@ typedef struct {
     unsigned short tail_off; 
     unsigned short users_off;
     unsigned short dst_off;
+    unsigned short skb_iif_off;
+    unsigned short queue_mapping_off;
+    unsigned short tc_index_off; 
+    unsigned short vlan_proto_off;
+    unsigned short vlan_tci_off;
+    unsigned short hash_off;
+    unsigned short napi_id_off;
 }KLC_SKB_STRUCT_INFO_S;
 
 typedef struct {
@@ -101,9 +109,13 @@ typedef struct {
 }KLC_FLOWI4_STRUCT_INFO_S;
 
 typedef struct {
-    unsigned char dev_addr[6]; 
-    unsigned char reserved[2];
-    unsigned int real_num_tx_queues; 
+    unsigned short struct_size;
+    unsigned short ifindex_off;
+    unsigned short real_num_tx_queues_off;
+    unsigned short dev_addr_off;
+}KLC_NETDEV_STRUCT_INFO_S;
+
+typedef struct {
     unsigned int priv_flags;
 }KLC_NETDEV_INFO_S;
 
