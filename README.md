@@ -47,7 +47,7 @@ sudo ./spf/kapp/http_sniffer_load.sh
 sudo ./spf/kapp/sni_sniffer_load.sh
 
 #load kernel pktgen
-sudo ./klctool load spf spf/kapp/pktgen.o -r
+sudo ./klctool load spf spf/kapp/pktgen.spf -r
 #set destination MAC address
 sudo ./klctool run pktgen dmac 01:02:03:04:05:06
 #start, eg: interface eth0, 4 workers
@@ -62,7 +62,7 @@ sudo ./klctool run pktgen stop
 sudo ./klctool unload instance pktgen
 
 #DNS filter
-sudo ./klctool load spf spf/kapp/dnsblock.o -r
+sudo ./klctool load spf spf/kapp/dnsblock.spf -r
 #add rule
 sudo ./klctool run dnsblock add rule example.com
 #show rules, format: "domain-name : match-count"
@@ -73,7 +73,7 @@ sudo ./klctool run dnsblock del rule example.com
 sudo ./klctool unload instance dnsblock
 
 #DNS Doctor
-sudo ./klctool load spf spf/kapp/dnsdoctor.o -r
+sudo ./klctool load spf spf/kapp/dnsdoctor.spf -r
 #set IP address
 sudo ./klctool run dnsdoctor ip 1.1.1.1
 #add rule
@@ -86,7 +86,7 @@ sudo ./klctool run dnsdoctor del rule example.com
 sudo ./klctool unload instance dnsdoctor
 
 #IP white list
-sudo ./klctool load spf spf/kapp/ipwlist.o -r
+sudo ./klctool load spf spf/kapp/ipwlist.spf -r
 #unload
 sudo ./klctool unload instance ipwlist
 
@@ -96,7 +96,7 @@ cd evob_ev
 sudo ./load_xdp_ev.sh 您的网卡名  #门禁将作用在指定网卡上
 cd ..
 #load doorbell system
-sudo ./klctool load spf samples/doorbell.o -r
+sudo ./klctool load spf kapp/spf/doorbell.spf -r
 #set doorbell check port, default 8081
 sudo ./klctool run doorbell checkport 8081
 #set password
@@ -111,8 +111,8 @@ curl --ipv4 http://地址:8181/123456  #Knock on port 8081 of the target address
 sudo ./klctool unload instance doorbell
 
 #Driver Example
-sudo ./klctool load spf drivers/snull.o
-sudo ./klctool load spf drivers/snull.o -i snull2
+sudo ./klctool load spf drivers/snull.spf
+sudo ./klctool load spf drivers/snull.spf -i snull2
 ip link
 sudo ./klctool unload instance snull
 sudo ./klctool unload instance snull2
@@ -128,11 +128,11 @@ cd -
 | samples/tcp_echo| kernel TCP Echo |
 | samples/klua | Print LUA info in the kernel |
 | samples/luaxdp | Use LUA in XDP programs |
-| samples/doorbell | doorbell system |
 | spf/kapp/sniffer | Monitor HTTP requested by the local machine, and print the process name/ID/domain |
 | spf/kapp/pktgen | kernel sending packet tool |
 | spf/kapp/dnsblock | DNS Filter |
 | spf/kapp/dnsdoctor | Map a specific domain name to a specific IP address |
 | spf/kapp/ipwlist | IP white list |
+| spf/kapp/doorbell | doorbell system |
 | spf/drivers/snull | Simple network device driver |
 
