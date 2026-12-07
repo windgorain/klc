@@ -22,91 +22,46 @@ sudo ./loadklc.sh
 cd -
 ```
 
-# 应用说明
+# 测试
 ```
 cd bin
 
-#监控出向和入向的HTTP请求, 并将进程名/进程号/域名打印出来 
-sudo ./spf/kapp/http_sniffer_load.sh
+#运行hello world
+sudo ./samples/test_hello_world.sh
 
-#监控出向和入向的SSL请求, 并将进程名/进程号/SNI打印出来 
-sudo ./spf/kapp/sni_sniffer_load.sh
+#在XDP程序中调用自定义函数
+sudo ./samples/test_klcfunc.sh eth0
 
-#内核发送测试报文 
-sudo ./klctool load spf spf/kapp/pktgen.spf -r
-#设置目标MAC地址 
-sudo ./klctool run pktgen dmac 01:02:03:04:05:06
-#开启测试, 例如: 发包接口配置为eth0, 4个发包线程 
-sudo ./klctool run pktgen start eth0 4
-#设置Burst以提高发包性能, 例如设置为256 
-sudo ./klctool run pktgen burst 256
-#显示状态 
-sudo ./klctool run pktgen show
-#停止发包 
-sudo ./klctool run pktgen stop
-#卸载pktgen
-sudo ./klctool unload instance pktgen
+#kernel TCP Echo
+sudo ./samples/test_tcp_echo.sh
 
-#DNS过滤
-sudo ./klctool load spf spf/kapp/dnsblock.spf -r
-#添加黑名单规则, 阻断对example.com及其子域名的解析
-sudo ./klctool run dnsblock add rule example.com
-#显示规则, 显示格式为"域名 : 匹配次数"
-sudo ./klctool run dnsblock show rule
-#删除规则
-sudo ./klctool run dnsblock del rule example.com
-#卸载dnsblock
-sudo ./klctool unload instance dnsblock
+#在内核中打印LUA信息
+sudo ./app/lua/test_lua.sh
 
-#DNS Doctor, 将指定域名解析为指定IP地址
-sudo ./klctool load spf spf/kapp/dnsdoctor.spf -r
-#设置IP地址
-sudo ./klctool run dnsdoctor ip 1.1.1.1
-#添加域名规则, 将example.com及其子域名解析为指定IP
-sudo ./klctool run dnsdoctor add rule example.com
-#显示规则, 显示格式为"域名 : 匹配次数"
-sudo ./klctool run dnsdoctor show rule
-#删除规则
-sudo ./klctool run dnsdoctor del rule example.com
-#卸载dnsdoctor
-sudo ./klctool unload instance dnsdoctor
+#在XDP程序中使用LUA
+cd ../samples/luaxdp/
+./build.sh
+cd -
+sudo ./samples/test_luaxdp.sh eth0
 
-#IP白名单, 只允许中国IP报文访问
-sudo ./klctool load spf spf/kapp/ipwlist.spf -r
-#卸载
-sudo ./klctool unload instance ipwlist
-
-#门禁系统, 外部访问者敲门之后才能访问本机
-#门禁系统依赖XDP事件, 加载XDP事件模块
-cd evob_ev
-sudo ./load_xdp_ev.sh 您的网卡名  #门禁将作用在指定网卡上
-cd ..
-#加载门禁系统
-sudo ./klctool load spf spf/kapp/doorbell.spf -r
-#设置门禁端口, 不设置则默认为8081
-sudo ./klctool run doorbell checkport 8081
-#设置密码, 不设置则默认密码为空. 以123456密码为例
-sudo ./klctool run doorbell password 123456
-#设置门禁作用端口
-sudo ./klctool run doorbell add port 80    #80端口开启门禁
-sudo ./klctool run doorbell add port 443   #443端口开启门禁
-sudo ./klctool run doorbell add port 1000 2000   #1000-2000端口开启门禁
-#此时从外部就不能再访问对应端口了, 需要敲门后才能访问, 敲门命令如下:
-curl --ipv4 http://地址:8181/123456  #向目标地址的8081端口敲门, 敲门密码为123456
-#卸载门禁
-sudo ./klctool unload instance doorbell
+#驱动示例
+sudo ./klctool load spf drivers/snull.o
+sudo ./klctool load spf drivers/snull.o -i snull2
+ip link
+sudo ./klctool unload instance snull
+sudo ./klctool unload instance snull2
 
 cd -
 ```
 
-# 程序说明
+# 示例程序说明
 | 名称 | 说明 |
 | --- | --- |
-| spf/kapp/sniffer | 监控本机请求的HTTP域名, 并将进程名/进程号/域名打印出来 |
-| spf/kapp/pktgen | 内核发包工具 |
-| spf/kapp/dnsblock | DNS过滤 |
-| spf/kapp/dnsdoctor | 将指定域名解析为指定IP地址 |
-| spf/kapp/ipwlist | IP白名单 |
-| spf/kapp/doorbell | 门禁敲门系统 |
-| spf/sgw | 可编排微网关 |
+| samples/hello_world| KLC Hello World 程序 |
+| samples/klcfunc | 使用EBPF扩展EBPF Helper功能 |
+| samples/tcp_echo| kernel TCP Echo |
+| samples/klua | 在内核中打印LUA信息 |
+| samples/luaxdp | 在XDP程序中使用LUA |
+| spf/drivers/snull | 简单的网络设备驱动 |
+
 
