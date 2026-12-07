@@ -97,6 +97,17 @@ typedef struct {
 }KLC_SPF_CMD_NL_S;
 
 typedef struct {
+    char sub_gw[MYBPF_NAME_SIZE];
+    char to_gw[MYBPF_NAME_SIZE];
+    U32 slot;
+}KLC_ATTACH_GW_NL_S;
+
+typedef struct {
+    char from_gw[MYBPF_NAME_SIZE];
+    U32 slot;
+}KLC_DETACH_GW_NL_S;
+
+typedef struct {
     int cmd;
     U32 in_data_len;
     U8 in_data[0];

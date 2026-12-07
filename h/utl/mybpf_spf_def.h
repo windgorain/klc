@@ -65,6 +65,8 @@ typedef struct {
     void (*set_agent)(U64 id, void *func) __attribute__((aligned(8)));
     int (*loader_ioctl)(U64 cmd, MYBPF_IOCTL_S *d) __attribute__((aligned(8)));
     int (*module_ioctl)(MYBPF_PROG_IOCTL_S *d) __attribute__((aligned(8)));
+    int (*attach_gw)(char *sub_gw, char *to_gw, U32 slot) __attribute__((aligned(8)));
+    int (*detach_gw)(char *from_gw, U32 slot) __attribute__((aligned(8)));
 }MYBPF_SPF_S;
 
 #ifdef __cplusplus

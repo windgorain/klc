@@ -361,6 +361,11 @@ static void ulc_sys_rcu_barrier(void)
     rcu_barrier();
 }
 
+static void ulc_sys_mem_barrier(void)
+{
+    smp_mb();
+}
+
 static inline int ulc_init_timer(void *timer_node, void *timeout_func, int node_size)
 {
     if (node_size < sizeof(struct timer_list)) {
@@ -705,6 +710,7 @@ static const void * g_bpf_sys_helpers[BPF_SYS_HELPER_COUNT] = {
     [_(ULC_ID_GET_BASE_HELPER)] = ulc_get_base_helpers,
     [_(ULC_ID_GET_SYS_HELPER)] = ulc_get_sys_helpers,
     [_(ULC_ID_GET_USER_HELPER)] = ulc_get_user_helpers,
+    [_(ULC_ID_MEM_BARRIER)] = ulc_sys_mem_barrier,
 
     [_(ULC_ID_SET_RUNTIME)] = ulc_set_runtime,
     [_(ULC_ID_GET_RUNTIME)] = ulc_get_runtime,

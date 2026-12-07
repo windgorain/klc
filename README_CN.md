@@ -22,27 +22,9 @@ sudo ./loadklc.sh
 cd -
 ```
 
-# 测试
+# 应用说明
 ```
 cd bin
-
-#运行hello world
-sudo ./samples/test_hello_world.sh
-
-#在XDP程序中调用自定义函数
-sudo ./samples/test_klcfunc.sh eth0
-
-#kernel TCP Echo
-sudo ./samples/test_tcp_echo.sh
-
-#在内核中打印LUA信息
-sudo ./app/lua/test_lua.sh
-
-#在XDP程序中使用LUA
-cd ../samples/luaxdp/
-./build.sh
-cd -
-sudo ./samples/test_luaxdp.sh eth0
 
 #监控出向和入向的HTTP请求, 并将进程名/进程号/域名打印出来 
 sudo ./spf/kapp/http_sniffer_load.sh
@@ -114,29 +96,17 @@ curl --ipv4 http://地址:8181/123456  #向目标地址的8081端口敲门, 敲�
 #卸载门禁
 sudo ./klctool unload instance doorbell
 
-#驱动示例
-sudo ./klctool load spf drivers/snull.spf
-sudo ./klctool load spf drivers/snull.spf -i snull2
-ip link
-sudo ./klctool unload instance snull
-sudo ./klctool unload instance snull2
-
 cd -
 ```
 
 # 程序说明
 | 名称 | 说明 |
 | --- | --- |
-| samples/hello_world| KLC Hello World 程序 |
-| samples/klcfunc | 使用EBPF扩展EBPF Helper功能 |
-| samples/tcp_echo| kernel TCP Echo |
-| samples/klua | 在内核中打印LUA信息 |
-| samples/luaxdp | 在XDP程序中使用LUA |
 | spf/kapp/sniffer | 监控本机请求的HTTP域名, 并将进程名/进程号/域名打印出来 |
 | spf/kapp/pktgen | 内核发包工具 |
 | spf/kapp/dnsblock | DNS过滤 |
 | spf/kapp/dnsdoctor | 将指定域名解析为指定IP地址 |
 | spf/kapp/ipwlist | IP白名单 |
 | spf/kapp/doorbell | 门禁敲门系统 |
-| spf/drivers/snull | 简单的网络设备驱动 |
+| spf/sgw | 可编排微网关 |
 

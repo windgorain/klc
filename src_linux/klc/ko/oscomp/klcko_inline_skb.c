@@ -21,6 +21,7 @@
 #include <net/checksum.h>
 #include <net/flow.h>
 #include <net/flow_dissector.h>
+#include <linux/slab.h>
 
 #include "klcko_inline.h"
 

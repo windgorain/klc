@@ -52,6 +52,8 @@ enum {
     KLC_NL_SPF_RUN_CMD,
     KLC_NL_LOADER_IOCTL,
     KLC_NL_MODULE_IOCTL,
+    KLC_NL_ATTACH_GW,
+    KLC_NL_DETACH_GW,
 };
 
 enum {

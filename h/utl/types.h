@@ -149,13 +149,13 @@ typedef struct {
 
 
 typedef struct {
-    UCHAR *data;
-    UINT len;
+    U8 *data;
+    U32 len;
 }LDATA_S;
 
 
 typedef struct {
-    UCHAR *data; 
+    U8 *data; 
     U64 len;   
 }LLDATA_S;
 
@@ -170,9 +170,11 @@ typedef struct {
 
 
 typedef VOID 		(*VOID_FUNC)(void);
+
 typedef int         (*INT_FUNC)(void);
 typedef int         (*INT_FUNC1)(void *p1);
 typedef int         (*INT_FUNC2)(void *p1, void *p2);
+
 typedef UINT 		(*UINT_FUNC)(void);
 typedef UINT 		(*UINT_FUNC1)(void *p1);
 typedef UINT 		(*UINT_FUNC2)(void *p1, void *p2);
@@ -180,14 +182,18 @@ typedef UINT 		(*UINT_FUNC3)(void *p1, void *p2, void *p3);
 typedef UINT 		(*UINT_FUNC4)(void *p1, void *p2, void *p3, void *p4);
 typedef UINT 		(*UINT_FUNC5)(void *p1, void *p2, void *p3, void *p4, void *p5);
 typedef UINT 		(*UINT_FUNC6)(void *p1, void *p2, void *p3, void *p4, void *p5, void *p6);
+
 typedef HANDLE 		(*HANDLE_FUNC)(void);
 typedef BOOL_T		(*BOOL_FUNC)(void);
+
 
 typedef int         (*PF_CMP_FUNC)(const void *k, const void *n);
 typedef int         (*PF_CMP_EXT_FUNC)(const void *k, const void *n, const void *ud);
 typedef int         (*PF_LCMP_FUNC)(const void *k, int k_len, const void *n);
 typedef int         (*PF_LCMP_EXT_FUNC)(const void *k, int k_len, const void *n, void *ud);
+
 typedef void        (*PF_DEL_FUNC)(void *n, void *ud);
+
 typedef int         (*PF_WALK_FUNC)(void *n, void *ud);
 typedef int         (*PF_PRINT_FUNC)(const char *fmt, ...);
 
@@ -253,11 +259,10 @@ extern CHAR * ErrInfo_Get(IN BS_STATUS eRet);
 #endif
 
 typedef enum {
-	BS_ACTION_UNDEF = 0,
-    BS_ACTION_DENY,
-    BS_ACTION_PERMIT,
-    
-    
+	BS_ACTION_UNDEF = 0, 
+    BS_ACTION_DENY,      
+    BS_ACTION_PERMIT,    
+
     BS_ACTION_MAX
 }BS_ACTION_E;
 

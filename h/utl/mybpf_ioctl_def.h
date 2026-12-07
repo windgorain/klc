@@ -26,6 +26,9 @@ enum {
     SPF_IOCTL_GET_NAMEFUNC,         
     SPF_IOCTL_GET_IDFUNC,           
     SPF_IOCTL_GET_EVOB,             
+    SPF_IOCTL_LIST_GW,              
+    SPF_IOCTL_GET_GW,               
+    SPF_IOCTL_ENABLE_ALL_INSTANCE,  
 };
 
 #ifdef __cplusplus

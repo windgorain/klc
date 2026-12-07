@@ -113,6 +113,15 @@ static int _klcko_spf_do_cmd(int argc, U64 *argv, OUT void *reply, int reply_siz
     return g_mybpf_spf_ctrl->run_hookpoint(&r);
 }
 
+static int _klcko_loader_attach_gw(KLC_ATTACH_GW_NL_S *d)
+{
+    return g_mybpf_spf_ctrl->attach_gw(d->sub_gw, d->to_gw, d->slot);
+}
+
+static int _klcko_loader_detach_gw(KLC_DETACH_GW_NL_S *d)
+{
+    return g_mybpf_spf_ctrl->detach_gw(d->from_gw, d->slot);
+}
 static int _klcko_loader_run_cmd(KLC_SPF_CMD_NL_S *d, OUT char *reply, int reply_size, OUT int *reply_len)
 {
     U64 argv64[KLC_SPF_CMD_ARGC_MAX + 1];
@@ -216,6 +225,10 @@ static int _klcko_load_nl_do(int cmd, void *data, int data_len, OUT void *reply,
         return _klcko_loader_ioctl(data, reply, reply_size, reply_len);
     } else if (cmd == KLC_NL_MODULE_IOCTL) {
         return _klcko_module_ioctl(data, reply, reply_size, reply_len);
+    } else if (cmd == KLC_NL_ATTACH_GW) {
+        return _klcko_loader_attach_gw(data);
+    } else if (cmd == KLC_NL_DETACH_GW) {
+        return _klcko_loader_detach_gw(data);
     }
 
     return KO_ERR_BAD_PARAM;

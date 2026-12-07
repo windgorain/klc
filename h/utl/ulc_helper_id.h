@@ -123,6 +123,7 @@ enum {
     ULC_ID_GET_SYS_HELPER,
     ULC_ID_GET_USER_HELPER,
     ULC_ID_ENV_NAME,
+    ULC_ID_MEM_BARRIER, 
 
     
     ULC_ID_MAP_LOOKUP_ELEM = 1000500,
@@ -145,6 +146,8 @@ enum {
     ULC_ID_EVOB_NOTIFY,
     ULC_ID_IDFUNC_RUN,
     ULC_ID_NAMEFUNC_RUN,
+    ULC_ID_GW_CALL,
+    ULC_ID_SELF_IOCTL,  
 };
 
 #ifdef __cplusplus

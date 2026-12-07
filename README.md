@@ -21,24 +21,9 @@ sudo ./loadklc.sh
 cd -
 ```
 
-# Test
+# Usage
 ```
 cd bin
-
-#hello world
-sudo ./samples/test_hello_world.sh
-
-#Calling a custom function in an XDP program
-sudo ./samples/test_klcfunc.sh eth0
-
-#kernel TCP Echo
-sudo ./samples/test_tcp_echo.sh
-
-#Print LUA information in the kernel
-sudo ./app/lua/test_lua.sh
-
-#Using LUA in XDP programs
-sudo ./samples/test_luaxdp.sh eth0
 
 # Monitor HTTP requests on this machine, and print out the process name/PID/domain
 sudo ./spf/kapp/http_sniffer_load.sh
@@ -110,29 +95,17 @@ curl --ipv4 http://地址:8181/123456  #Knock on port 8081 of the target address
 #unload doorbell
 sudo ./klctool unload instance doorbell
 
-#Driver Example
-sudo ./klctool load spf drivers/snull.spf
-sudo ./klctool load spf drivers/snull.spf -i snull2
-ip link
-sudo ./klctool unload instance snull
-sudo ./klctool unload instance snull2
-
 cd -
 ```
 
 # Example Program Description
 | Name | Description |
 | --- | --- |
-| samples/hello_world | KLC Hello World Program |
-| samples/klcfunc | Use EBPF to extend EBPF Helper functions |
-| samples/tcp_echo| kernel TCP Echo |
-| samples/klua | Print LUA info in the kernel |
-| samples/luaxdp | Use LUA in XDP programs |
 | spf/kapp/sniffer | Monitor HTTP requested by the local machine, and print the process name/ID/domain |
 | spf/kapp/pktgen | kernel sending packet tool |
 | spf/kapp/dnsblock | DNS Filter |
 | spf/kapp/dnsdoctor | Map a specific domain name to a specific IP address |
 | spf/kapp/ipwlist | IP white list |
 | spf/kapp/doorbell | doorbell system |
-| spf/drivers/snull | Simple network device driver |
+| spf/sgw | Composable micro GW |
 
