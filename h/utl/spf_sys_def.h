@@ -3,8 +3,8 @@
 * Author:      Xingang.Li  Version: 1.0
 * Description:
 ******************************************************************************/
-#ifndef _SPF_TC_DEF_H_
-#define _SPF_TC_DEF_H_
+#ifndef _SPF_SYS_DEF_H_
+#define _SPF_SYS_DEF_H_
 
 #ifdef __cplusplus
 extern "C" {
