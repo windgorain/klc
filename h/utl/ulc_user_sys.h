@@ -166,7 +166,7 @@ static int (*_ulc_evob_notify)(U32 event, SPF_PARAM_S *p) = (void*)ULC_ID_EVOB_N
     _p.p[2] = (long)BS_ARG_GET(3, ##__VA_ARGS__); \
     _p.p[3] = (long)BS_ARG_GET(4, ##__VA_ARGS__); \
     _p.p[4] = (long)BS_ARG_GET(5, ##__VA_ARGS__); \
-    _ulc_idfunc_run(__g_spf_self, (_id), &_p, TRUE); \
+    _ulc_idfunc_run(NULL, (_id), &_p, TRUE); \
     _p.bpf_ret; \
     })
 #define ulc_idfunc_run(...) ulc_global_idfunc_run(__VA_ARGS__)
@@ -178,7 +178,7 @@ static int (*_ulc_evob_notify)(U32 event, SPF_PARAM_S *p) = (void*)ULC_ID_EVOB_N
     _p.p[2] = (long)BS_ARG_GET(3, ##__VA_ARGS__); \
     _p.p[3] = (long)BS_ARG_GET(4, ##__VA_ARGS__); \
     _p.p[4] = (long)BS_ARG_GET(5, ##__VA_ARGS__); \
-    _ulc_namefunc_run(__g_spf_self, (_name), &_p, TRUE); \
+    _ulc_namefunc_run(NULL, (_name), &_p, TRUE); \
     _p.bpf_ret; \
     })
 #define ulc_namefunc_run(...) ulc_global_namefunc_run(__VA_ARGS__)

@@ -18,3 +18,6 @@ make
 cp *.ko ../../../bin/
 cd - > /dev/null
 
+echo "install klctool to /usr/local/bin"
+sudo cp bin/klctool /usr/local/bin/
+
