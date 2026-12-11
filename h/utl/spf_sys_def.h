@@ -57,11 +57,11 @@ extern "C" {
     
     
     enum {
-    	MYBPF_XDP_ABORTED = 0,
-    	MYBPF_XDP_DROP,
-    	MYBPF_XDP_PASS,
-    	MYBPF_XDP_TX,       
-    	MYBPF_XDP_REDIRECT, 
+    	SPF_XDP_ABORTED = 0,
+    	SPF_XDP_DROP,
+    	SPF_XDP_PASS,
+    	SPF_XDP_TX,       
+    	SPF_XDP_REDIRECT, 
     };
 #endif
 
@@ -71,6 +71,9 @@ typedef struct {
     struct sk_buff *skb;
 }MYBPF_NF_S;
 #endif
+
+
+
 #ifdef __cplusplus
 }
 #endif
