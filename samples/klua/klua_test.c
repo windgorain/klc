@@ -3,6 +3,9 @@
 *
 ********************************************************/
 #include "utl/ulc_user.h"
+#include "spf/core/spf_module.h"
+
+SPF_MOD_COMMON_DEF(1, 0);
 
 static int _klua_test(void)
 {

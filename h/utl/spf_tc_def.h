@@ -3,8 +3,8 @@
 * Author:      Xingang.Li  Version: 1.0
 * Description:
 ******************************************************************************/
-#ifndef _MYBPF_TC_DEF_H_
-#define _MYBPF_TC_DEF_H_
+#ifndef _SPF_TC_DEF_H_
+#define _SPF_TC_DEF_H_
 
 #ifdef __cplusplus
 extern "C" {
@@ -27,9 +27,9 @@ typedef struct {
     void *data;
     void *data_end;
     void *data_meta;
-}MYBPF_TC_S;
+}SPF_TC_S;
 
 #ifdef __cplusplus
 }
 #endif
-#endif 
+#endif

@@ -114,7 +114,7 @@ static inline size_t strlen(const char *s)
 	const char *sc;
 
 	for (sc = s; *sc != '\0'; ++sc)
-		/* nothing */;
+		;
 	return sc - s;
 }
 
@@ -148,7 +148,7 @@ static inline char *strnstr(const char *s1, const char *s2, size_t len)
 	return NULL;
 }
 
-/* 在字符串 s1 中查找第一次出现字符串 s2 的位置 */
+
 static inline char * strstr(const char *s1, const char *s2)
 {
 	size_t l1, l2;
@@ -199,7 +199,7 @@ static inline int strncmp(const char *cs, const char *ct, size_t count)
 
 int strncasecmp(const char *s1, const char *s2, size_t len)
 {
-	/* Yes, Virginia, it had better be unsigned */
+	
 	unsigned char c1, c2;
 
 	if (!len)
@@ -307,4 +307,4 @@ static inline int atoi(const char *s)
 #ifdef __cplusplus
 }
 #endif
-#endif //SPF_STRING_H_
+#endif 

@@ -238,7 +238,7 @@ static int _tcp_echo_event_fini1(void)
     return 0;
 }
 
-SEC(".spf.cmd/main")
+SEC(SPF_SEC_CMD_MAIN)
 int _tcp_echo_main(int argc, char **argv, char *output_buf, int buf_size)
 {
     return _tcp_echo_cmd(argc, argv, output_buf, buf_size);

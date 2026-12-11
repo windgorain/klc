@@ -6,10 +6,10 @@
 #ifndef _ULC_USER_SYS_H
 #define _ULC_USER_SYS_H
 
-#include "utl/int_types.h"
-#include "utl/args_def.h"
-#include "utl/mybpf_utl.h"
+#include "int_types.h"
+#include "args_def.h"
 #include "ulc_helper_id.h"
+#include "spf_def.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -19,7 +19,7 @@ extern "C"
 #ifdef IN_ULC_USER
 
 #undef strlcpy
-//int strlcpy(char *dst, char *src, int size);
+
 size_t strlcpy(char *__dest, const char *__src, size_t __n);
 
 static void * (*ulc_sys_malloc)(int size) = (void *)ULC_ID_MALLOC;
@@ -131,15 +131,15 @@ static const void ** (*ulc_get_user_helpers)(void) = (void*)ULC_ID_GET_USER_HELP
 static char * (*ulc_sys_env_name)(void) = (void*)ULC_ID_ENV_NAME;
 static void (*ulc_sys_mem_barrier)(void) = (void*)ULC_ID_MEM_BARRIER;
 
-/* klc对于1-3号, 会自动根据情况使用ULC MAP操作或者系统BPF MAP操作 */
 
-/* ULC MAP操作 */
+
+
 static void * (*ulc_map_lookup_elem)(void *map, void *key) = (void*)ULC_ID_MAP_LOOKUP_ELEM;
 static long (*ulc_map_update_elem)(void *map, void *key, void *value, U32 flag) = (void*)ULC_ID_MAP_UPDATE_ELEM;
 static long (*ulc_map_delete_elem)(void *map, void *key) = (void*)ULC_ID_MAP_DELETE_ELEM;
 static void * (*ulc_map_get_next_key)(void *map, void *curr_key, void *next_key) = (void*)ULC_ID_MAP_GET_NEXT_KEY;
 
-/* 原始的系统BPF MAP操作 */
+
 static void * (*ulc_raw_map_lookup_elem)(void *map, void *key) = (void*)ULC_ID_RAW_MAP_LOOKUP_ELEM;
 static long (*ulc_raw_map_update_elem)(void *map, void *key, void *value, U32 flag) = (void*)ULC_ID_RAW_MAP_UPDATE_ELEM;
 static long (*ulc_raw_map_delete_elem)(void *map, void *key) = (void*)ULC_ID_RAW_MAP_DELETE_ELEM;
@@ -151,39 +151,63 @@ static int (*ulc_set_runtime)(void *ptr) = (void*)ULC_ID_SET_RUNTIME;
 static void * (*ulc_get_runtime)(void) = (void*)ULC_ID_GET_RUNTIME;
 static char * (*ulc_get_self_name)(void *self) = (void*)ULC_ID_GET_SELF_NAME;
 
-/* 调用指定槽号的GW. 返回<0表示出错 */
+
 static int (*ulc_call_gw)(void *self, U32 slot, void *param) = (void*)ULC_ID_GW_CALL;
 static int (*ulc_self_ioctl)(void *self, int cmd, void *data) = (void*)ULC_ID_SELF_IOCTL;
 
-static int (*_ulc_idfunc_run)(U32 id, MYBPF_PARAM_S *p) = (void*)ULC_ID_IDFUNC_RUN;
-static int (*_ulc_namefunc_run)(char *name, MYBPF_PARAM_S *p) = (void*)ULC_ID_NAMEFUNC_RUN;
-static int (*_ulc_evob_notify)(U32 event, MYBPF_PARAM_S *p) = (void*)ULC_ID_EVOB_NOTIFY;
+static int (*_ulc_idfunc_run)(void *self, U32 id, SPF_PARAM_S *p, BOOL_T global) = (void*)ULC_ID_IDFUNC_RUN;
+static int (*_ulc_namefunc_run)(void *self, char *name, SPF_PARAM_S *p, BOOL_T global) = (void*)ULC_ID_NAMEFUNC_RUN;
+static int (*_ulc_evob_notify)(U32 event, SPF_PARAM_S *p) = (void*)ULC_ID_EVOB_NOTIFY;
 
-#define ulc_idfunc_run(_err_ret, _id, ...) ({ \
-    MYBPF_PARAM_S _p = {0}; _p.bpf_ret = (_err_ret); \
+#define ulc_global_idfunc_run(_err_ret, _id, ...) ({ \
+    SPF_PARAM_S _p = {0}; _p.bpf_ret = (_err_ret); \
     _p.p[0] = (long)BS_ARG_GET(1, ##__VA_ARGS__); \
     _p.p[1] = (long)BS_ARG_GET(2, ##__VA_ARGS__); \
     _p.p[2] = (long)BS_ARG_GET(3, ##__VA_ARGS__); \
     _p.p[3] = (long)BS_ARG_GET(4, ##__VA_ARGS__); \
     _p.p[4] = (long)BS_ARG_GET(5, ##__VA_ARGS__); \
-    _ulc_idfunc_run((_id), &_p); \
+    _ulc_idfunc_run(__g_spf_self, (_id), &_p, TRUE); \
     _p.bpf_ret; \
     })
+#define ulc_idfunc_run(...) ulc_global_idfunc_run(__VA_ARGS__)
 
-#define ulc_namefunc_run(_err_ret, _name, ...) ({ \
-    MYBPF_PARAM_S _p = {0}; _p.bpf_ret = (_err_ret); \
+#define ulc_global_namefunc_run(_err_ret, _name, ...) ({ \
+    SPF_PARAM_S _p = {0}; _p.bpf_ret = (_err_ret); \
     _p.p[0] = (long)BS_ARG_GET(1, ##__VA_ARGS__); \
     _p.p[1] = (long)BS_ARG_GET(2, ##__VA_ARGS__); \
     _p.p[2] = (long)BS_ARG_GET(3, ##__VA_ARGS__); \
     _p.p[3] = (long)BS_ARG_GET(4, ##__VA_ARGS__); \
     _p.p[4] = (long)BS_ARG_GET(5, ##__VA_ARGS__); \
-    _ulc_namefunc_run((_name), &_p); \
+    _ulc_namefunc_run(__g_spf_self, (_name), &_p, TRUE); \
+    _p.bpf_ret; \
+    })
+#define ulc_namefunc_run(...) ulc_global_namefunc_run(__VA_ARGS__)
+
+#define ulc_group_idfunc_run(_err_ret, _id, ...) ({ \
+    SPF_PARAM_S _p = {0}; _p.bpf_ret = (_err_ret); \
+    _p.p[0] = (long)BS_ARG_GET(1, ##__VA_ARGS__); \
+    _p.p[1] = (long)BS_ARG_GET(2, ##__VA_ARGS__); \
+    _p.p[2] = (long)BS_ARG_GET(3, ##__VA_ARGS__); \
+    _p.p[3] = (long)BS_ARG_GET(4, ##__VA_ARGS__); \
+    _p.p[4] = (long)BS_ARG_GET(5, ##__VA_ARGS__); \
+    _ulc_idfunc_run(__g_spf_self, (_id), &_p, FALSE); \
     _p.bpf_ret; \
     })
 
-/* 发布event, 最多支持4个动态参数. 如果没有事件响应者, 则返回_dft_ret */
+#define ulc_group_namefunc_run(_err_ret, _name, ...) ({ \
+    SPF_PARAM_S _p = {0}; _p.bpf_ret = (_err_ret); \
+    _p.p[0] = (long)BS_ARG_GET(1, ##__VA_ARGS__); \
+    _p.p[1] = (long)BS_ARG_GET(2, ##__VA_ARGS__); \
+    _p.p[2] = (long)BS_ARG_GET(3, ##__VA_ARGS__); \
+    _p.p[3] = (long)BS_ARG_GET(4, ##__VA_ARGS__); \
+    _p.p[4] = (long)BS_ARG_GET(5, ##__VA_ARGS__); \
+    _ulc_namefunc_run(__g_spf_self, (_name), &_p, FALSE); \
+    _p.bpf_ret; \
+    })
+
+
 #define ulc_evob_notify(_dft_ret, _event, ...) ({ \
-    MYBPF_PARAM_S _p = {0}; _p.bpf_ret = (_dft_ret); \
+    SPF_PARAM_S _p = {0}; _p.bpf_ret = (_dft_ret); \
     _p.p[0] = (long)BS_ARG_GET(1, ##__VA_ARGS__); \
     _p.p[1] = (long)BS_ARG_GET(2, ##__VA_ARGS__); \
     _p.p[2] = (long)BS_ARG_GET(3, ##__VA_ARGS__); \

@@ -5,8 +5,7 @@
 ******************************************************************************/
 #ifndef _KLC_NL_DEF_H
 #define _KLC_NL_DEF_H
-#include "utl/mybpf_def.h"
-#include "utl/mybpf_loader_def.h"
+#include "utl/spf_def.h"
 #ifdef __cplusplus
 extern "C"
 {
@@ -81,29 +80,40 @@ typedef struct {
 }KLC_LOAD_BARE_NL_S;
 
 typedef struct {
-    char instance[MYBPF_NAME_SIZE];
-    char filename[MYBPF_NAME_SIZE];
+    char group_name[SPF_GROUP_NAME_SIZE];
+    char instance[SPF_NAME_SIZE];
+    char filename[SPF_NAME_SIZE];
     U32 flag;
     U32 map_count;
-    int maps_fd[MYBPF_LOADER_MAX_MAPS];
+    int maps_fd[SPF_LOADER_MAX_MAPS];
     U64 data_len;
     char data[0];
 }KLC_LOAD_SPF_NL_S;
 
 #define KLC_SPF_CMD_ARGC_MAX 16
 typedef struct {
+    char group_name[SPF_GROUP_NAME_SIZE];
+    char instance[SPF_NAME_SIZE];
     U32 argc;
     char argv[KLC_SPF_CMD_ARGC_MAX][128];
 }KLC_SPF_CMD_NL_S;
 
 typedef struct {
-    char sub_gw[MYBPF_NAME_SIZE];
-    char to_gw[MYBPF_NAME_SIZE];
+    char group_name[SPF_GROUP_NAME_SIZE];
+    char sub_gw[SPF_NAME_SIZE];
+    char to_gw[SPF_NAME_SIZE];
     U32 slot;
 }KLC_ATTACH_GW_NL_S;
 
 typedef struct {
-    char from_gw[MYBPF_NAME_SIZE];
+    char group_name[SPF_GROUP_NAME_SIZE];
+    char instance[SPF_NAME_SIZE];
+    U32  match_instance_prefix: 1; 
+}KLC_GROUP_INSTANCE_NL_S;
+
+typedef struct {
+    char group_name[SPF_GROUP_NAME_SIZE];
+    char from_gw[SPF_NAME_SIZE];
     U32 slot;
 }KLC_DETACH_GW_NL_S;
 
@@ -114,9 +124,11 @@ typedef struct {
 }KLC_LOADER_IOCTL_S;
 
 typedef struct {
+    char group_name[SPF_GROUP_NAME_SIZE];
     char instance[KLC_NAME_SIZE];
     int cmd;
-    U32 in_data_len;
+    U32 match_prefix: 1;
+    U32 in_data_len: 21;
     U8 in_data[0];
 }KLC_MODULE_IOCTL_S;
 

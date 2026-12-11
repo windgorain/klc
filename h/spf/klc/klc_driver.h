@@ -32,13 +32,13 @@ static inline int klc_init_netdev(struct net_device *dev, char *name, const KLC_
     return ulc_call_sym(-1, klc_init_netdev, dev, name, ops, netdev_ops);
 }
 
-/* 启动发送队列 */
+
 static inline void netif_start_queue(struct net_device *dev)
 {
     ulc_call_sym(-1, netif_start_queue, dev);
 }
 
-/* 停止发送队列 */
+
 static inline void netif_stop_queue(struct net_device *dev)
 {
     ulc_call_sym(-1, netif_stop_queue, dev);
@@ -62,4 +62,4 @@ static inline void free_netdev(struct net_device *dev)
 #ifdef __cplusplus
 }
 #endif
-#endif //KLC_DRIVER_H_
+#endif 

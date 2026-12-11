@@ -11,8 +11,6 @@
 #include "utl/int_types.h"
 #include "klc/klc_def.h"
 #include "spf/klc/klc_help.h"
-#include "klc/klc_utl.h"
-#include "spf/spf_def.h"
 #include "luaxdp_def.h"
 
 struct {

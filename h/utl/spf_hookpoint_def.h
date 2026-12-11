@@ -3,27 +3,22 @@
 * Author:      Xingang.Li  Version: 1.0
 * Description:
 ******************************************************************************/
-#ifndef _KLC_UTL_H
-#define _KLC_UTL_H
-
-#include "utl/mybpf_utl.h"
+#ifndef _SPF_HOOKPOINT_DEF_H_
+#define _SPF_HOOKPOINT_DEF_H_
 
 #ifdef __cplusplus
-extern "C"
-{
+extern "C" {
 #endif
 
 enum {
-    KLC_KHELPER_MIOCTL_NAMEMAP_ADD = 0, 
-    KLC_KHELPER_MIOCTL_NAMEMAP_DEL,     
-    KLC_KHELPER_MIOCTL_NAMEMAP_GET,
+    SPF_HP_CMD = 0,
+    SPF_HP_XDP,
 };
 
-typedef struct {
-    char name[MYBPF_NAME_SIZE];
-    int fd;
-}KLC_KHELPER_NAMEMAP_S;
-
+enum {
+    SPF_HP_RET_CONTINUE = 0,
+    SPF_HP_RET_STOP
+};
 
 #ifdef __cplusplus
 }

@@ -53,7 +53,7 @@ static inline void * TCPBPF_GetTcpHeaderFromEth(void *data, void *data_end)
     return TCPBPF_GetTcpHeaderFromIP(iph, data_end);
 }
 
-/* 判断是否TCP SYN报文. data从eth头开始 */
+
 static inline BOOL_T TCPBPF_IsSynPkt(void *data, void *data_end)
 {
     IP_HEAD_S *iph;
@@ -86,7 +86,7 @@ static inline void TCPBPF_SwapPort(TCP_HEAD_S *tcp_hdr)
     tcp_hdr->usSrcPort = tmp;
 }
 
-/* 获取IP报文的Payload */
+
 static inline void * TCPBPF_Payload(TCP_HEAD_S *tcp_hdr)
 {
     return (void*)tcp_hdr + TCP_HEAD_LEN(tcp_hdr);
@@ -95,4 +95,4 @@ static inline void * TCPBPF_Payload(TCP_HEAD_S *tcp_hdr)
 #ifdef __cplusplus
 }
 #endif
-#endif //TCP_BPF_H_
+#endif 

@@ -16,15 +16,14 @@
 #include "utl/types_utl.h"
 #include "utl/bpf_helper_utl.h"
 #include "utl/int_types.h"
+#include "utl/txt_def.h"
 #include "utl/ulc_def.h"
 #include "utl/ulc_user_def.h"
 #include "utl/ulc_user_stdio.h"
 #include "utl/ulc_user_base.h"
 #include "utl/ulc_user_sys.h"
 #include "utl/ulc_user_user.h"
-#include "utl/txt_utl.h"
-#include "utl/mybpf_spf_sec.h"
-#include "utl/mybpf_map_def.h"
+#include "utl/spf_sec_def.h"
 
 #ifndef htons
 #if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__

@@ -9,7 +9,7 @@
 #include "linux/bpf_verifier.h"
 #include "linux/freezer.h"
 #include "../base/klcko_pt.h"
-#include "utl/mybpf_tc_def.h"
+#include "utl/spf_tc_def.h"
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(4,18,0)
 #define KLCKO_OSBASE_BPF_OPS 
@@ -369,7 +369,7 @@ U8 klc_skb_get_ip_summed(struct sk_buff *skb)
 void klc_compute_data_pointers(U64 p1, U64 p2)
 {
     struct sk_buff *skb = (void*)(LONG)p1;
-    MYBPF_TC_S *tc = (void*)(LONG)p2;
+    SPF_TC_S *tc = (void*)(LONG)p2;
 
     bpf_compute_data_pointers(skb);
     if (tc) {

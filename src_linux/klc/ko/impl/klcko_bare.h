@@ -6,17 +6,16 @@
 #ifndef _KLCKO_BARE_H
 #define _KLCKO_BARE_H
 
-#include "utl/mybpf_def.h"
-#include "utl/mybpf_bare_def.h"
+#include "utl/spf_bare_def.h"
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
 
-int MYBPF_LoadBare(void *data, int len, const void **tmp_helpers, OUT MYBPF_BARE_S *bare);
-U64 MYBPF_RunBareMain(MYBPF_BARE_S *bare, MYBPF_PARAM_S *p);
-void MYBPF_UnloadBare(MYBPF_BARE_S *bare);
+int KLC_LoadBare(void *data, int len, const void **tmp_helpers, OUT SPF_BARE_S *bare);
+U64 KLC_RunBareMain(SPF_BARE_S *bare, SPF_PARAM_S *p);
+void KLC_UnloadBare(SPF_BARE_S *bare);
 
 #ifdef __cplusplus
 }

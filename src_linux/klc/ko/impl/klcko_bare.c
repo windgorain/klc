@@ -15,7 +15,7 @@
 
 typedef void (*PF_INIT_IT)(void *p, int num);
 
-static void ** _mybpf_bare_malloc_bss(int bss_size)
+static void ** _klc_bare_malloc_bss(int bss_size)
 {
     void **bss = kmalloc(16 + bss_size, GFP_ATOMIC);
     if (! bss) {
@@ -29,16 +29,16 @@ static void ** _mybpf_bare_malloc_bss(int bss_size)
     return bss;
 }
 
-static void _mybpf_bare_free_bss(void **bss)
+static void _klc_bare_free_bss(void **bss)
 {
     if (bss) {
         kfree(bss);
     }
 }
 
-static int _mybpf_bare_check_depends(MYBPF_BARE_HDR_S *hdr, const void **tmp_helpers)
+static int _klc_bare_check_depends(SPF_BARE_HDR_S *hdr, const void **tmp_helpers)
 {
-    MYBPF_BARE_SUB_HDR_S *shdr = (void*)(hdr + 1);
+    SPF_BARE_SUB_HDR_S *shdr = (void*)(hdr + 1);
     int *helpers;
     int depend_count;
     int i;
@@ -63,7 +63,7 @@ static int _mybpf_bare_check_depends(MYBPF_BARE_HDR_S *hdr, const void **tmp_hel
 }
 
 
-static int _mybpf_bare_check(MYBPF_BARE_HDR_S *hdr, int mem_len, const void **tmp_helpers)
+static int _klc_bare_check(SPF_BARE_HDR_S *hdr, int mem_len, const void **tmp_helpers)
 {
     int size;
 
@@ -73,7 +73,7 @@ static int _mybpf_bare_check(MYBPF_BARE_HDR_S *hdr, int mem_len, const void **tm
         return KO_ERR_FAIL;
     }
 
-    if (hdr->magic != htonl(MYBPF_BARE_MAGIC)) {
+    if (hdr->magic != htonl(SPF_BARE_MAGIC)) {
         
         KO_Print("Magic not match\n");
         return KO_ERR_FAIL;
@@ -90,10 +90,10 @@ static int _mybpf_bare_check(MYBPF_BARE_HDR_S *hdr, int mem_len, const void **tm
         return KO_ERR_FAIL;
     }
 
-    return _mybpf_bare_check_depends(hdr, tmp_helpers);
+    return _klc_bare_check_depends(hdr, tmp_helpers);
 }
 
-static void * _mybpf_bare_alloc(int size)
+static void * _klc_bare_alloc(int size)
 {
     void * (*execm_alloc)(int, int);
     void * (*jit_alloc)(int);
@@ -111,7 +111,7 @@ static void * _mybpf_bare_alloc(int size)
     return NULL;
 }
 
-static void _mybpf_bare_free(void *mem)
+static void _klc_bare_free(void *mem)
 {
     void (*jit_free)(void*)= KLCKO_GetKV(KLC_KV_JIT_FREE);
     if (! jit_free) {
@@ -121,7 +121,7 @@ static void _mybpf_bare_free(void *mem)
     jit_free(mem);
 }
 
-static int _mybpf_bare_make_exe(void *fn, int pages)
+static int _klc_bare_make_exe(void *fn, int pages)
 {
     int ret;
     struct vm_struct *vm;
@@ -156,7 +156,7 @@ static int _mybpf_bare_make_exe(void *fn, int pages)
     return ret;
 }
 
-static int _mybpf_bare_load(void *data, int len, const void **tmp_helpers, OUT MYBPF_BARE_S *bare)
+static int _klc_bare_load(void *data, int len, const void **tmp_helpers, OUT SPF_BARE_S *bare)
 {
     void **bss = NULL;
     int bss_size;
@@ -166,17 +166,17 @@ static int _mybpf_bare_load(void *data, int len, const void **tmp_helpers, OUT M
     int pages;
     void *prog_begin;
     void *fn;
-    MYBPF_BARE_HDR_S *hdr = data;
-    MYBPF_BARE_SUB_HDR_S *shdr = (void*)((char*)hdr + ntohs(hdr->hdr_size));
+    SPF_BARE_HDR_S *hdr = data;
+    SPF_BARE_SUB_HDR_S *shdr = (void*)((char*)hdr + ntohs(hdr->hdr_size));
 
-    int ret = _mybpf_bare_check(hdr, len, tmp_helpers);
+    int ret = _klc_bare_check(hdr, len, tmp_helpers);
     if (ret < 0) {
         return ret;
     }
 
     bss_size = ntohl(shdr->bss_size);
     if (bss_size) {
-        bss = _mybpf_bare_malloc_bss(bss_size);
+        bss = _klc_bare_malloc_bss(bss_size);
         if (! bss) {
             KO_Print("Can't malloc bss memory\n");
             return KO_ERR_NO_MEMORY;
@@ -190,17 +190,17 @@ static int _mybpf_bare_load(void *data, int len, const void **tmp_helpers, OUT M
     pages = alloc_size / PAGE_SIZE;
 
     
-    fn = _mybpf_bare_alloc(alloc_size);
+    fn = _klc_bare_alloc(alloc_size);
     if (! fn) {
-        _mybpf_bare_free_bss(bss);
+        _klc_bare_free_bss(bss);
         KO_Print("Can't malloc prog memory\n");
         return KO_ERR_FAIL;
     }
 
     memcpy(fn, prog_begin, prog_size);
-    if (_mybpf_bare_make_exe(fn, pages) < 0) {
-        _mybpf_bare_free_bss(bss);
-        _mybpf_bare_free(fn);
+    if (_klc_bare_make_exe(fn, pages) < 0) {
+        _klc_bare_free_bss(bss);
+        _klc_bare_free(fn);
         KO_Print("Make exe failed\n");
         return KO_ERR_FAIL;
     }
@@ -216,28 +216,28 @@ static int _mybpf_bare_load(void *data, int len, const void **tmp_helpers, OUT M
     return 0;
 }
 
-static U64 _mybpf_bare_call(MYBPF_BARE_S *bare, void *func, MYBPF_PARAM_S *p)
+static U64 _klc_bare_call(SPF_BARE_S *bare, void *func, SPF_PARAM_S *p)
 {
     U64 (*fn)(U64, U64, U64, U64, U64, U64) = func;
     p->bpf_ret = fn(p->p[0], p->p[1], p->p[2], p->p[3], p->p[4], (U64)(LONG)&bare->ctx);
     return p->bpf_ret;
 }
 
-int MYBPF_LoadBare(void *data, int len, const void **tmp_helpers, OUT MYBPF_BARE_S *bare)
+int KLC_LoadBare(void *data, int len, const void **tmp_helpers, OUT SPF_BARE_S *bare)
 {
-    return _mybpf_bare_load(data, len, tmp_helpers, bare);
+    return _klc_bare_load(data, len, tmp_helpers, bare);
 }
 
-U64 MYBPF_RunBareMain(MYBPF_BARE_S *bare, MYBPF_PARAM_S *p)
+U64 KLC_RunBareMain(SPF_BARE_S *bare, SPF_PARAM_S *p)
 {
-    return _mybpf_bare_call(bare, bare->prog, p);
+    return _klc_bare_call(bare, bare->prog, p);
 }
 
-void MYBPF_UnloadBare(MYBPF_BARE_S *bare)
+void KLC_UnloadBare(SPF_BARE_S *bare)
 {
     if (bare) {
-        _mybpf_bare_free_bss(bare->ctx.global_map_data);
-        _mybpf_bare_free(bare->prog);
+        _klc_bare_free_bss(bare->ctx.global_map_data);
+        _klc_bare_free(bare->prog);
         memset(bare, 0, sizeof(*bare));
     }
 }

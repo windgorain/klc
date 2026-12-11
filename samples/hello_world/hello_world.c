@@ -5,7 +5,7 @@
 ******************************************************************************/
 #include "utl/ulc_user.h"
 
-SEC(".spf.cmd/main")
+SEC(SPF_SEC_CMD_MAIN)
 int main()
 {
     printf("Hello world!! \n");

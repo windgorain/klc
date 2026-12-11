@@ -7,8 +7,8 @@
 #define _KLC_HELP_H
 
 #include "utl/args_def.h"
-#include "utl/mybpf_utl.h"
-#include "spf/spf_def.h"
+#include "utl/spf_def.h"
+#include "klc/klc_def.h"
 
 static U64 (*_klc_helper)(U64 type, U64 p2, U64 p3, U64 p4, U64 p5) = (void*)SPF_HELPER_DO;
 
@@ -141,14 +141,14 @@ static __always_inline U64 KLCHLP_Skb_Set_Transport_Header(void* skb, int len)
     return ret;
 }
 
-static __always_inline int _KLCHLP_EventPublish(unsigned int event, MYBPF_PARAM_S *p)
+static __always_inline int _KLCHLP_EventPublish(unsigned int event, SPF_PARAM_S *p)
 {
     return _klc_helper(KLCHELP_EVENT_PUBLISH, event, (long)p, 0, 0);
 }
 
 
 #define KLCHLP_EventPub(_err_ret, _event, ...) ({ \
-        MYBPF_PARAM_S _p = {0}; _p.bpf_ret = (_err_ret);\
+        SPF_PARAM_S _p = {0}; _p.bpf_ret = (_err_ret);\
         _p.p[0] = (long)BS_ARG_GET(1, ##__VA_ARGS__); \
         _p.p[1] = (long)BS_ARG_GET(2, ##__VA_ARGS__); \
         _p.p[2] = (long)BS_ARG_GET(3, ##__VA_ARGS__); \
@@ -441,33 +441,28 @@ static __always_inline void KLCHLP_PrintL(char *str, int len)
     BPF_Print("%s", info);
 }
 
-static __always_inline void * _KLCHLP_GetNameFunc(char *name)
+static __always_inline void * _KLCHLP_GetGNameFunc(char *name)
 {
-    U64 ret = _klc_helper(KLCHELP_GET_NAME_FUNC, (long)name, 0, 0, 0);
+    U64 ret = _klc_helper(KLCHELP_GET_NAME_FUNC, 0, (long)name, 0, 0);
     if (ret == KLC_RET_ERR) {
         return NULL;
     }
     return (void*)ret;
 }
 
-#define KLCHLP_GetLocalNameFunc(name) ({ \
-    char _name[KLC_NAME_SIZE] = KLC_MODULE_NAME "/" name; \
-    _KLCHLP_GetNameFunc(_name); \
-})
-
 static __always_inline void * KLCHLP_GetFuncEntry(void *func)
 {
     return func;
 }
 
-static __always_inline int _KLCHLP_BpfRun(void *bpf, int bpfsize, MYBPF_PARAM_S *p)
+static __always_inline int _KLCHLP_BpfRun(void *bpf, int bpfsize, SPF_PARAM_S *p)
 {
     return _klc_helper(KLCHELP_BPF_RUN, (long)bpf, (long)bpf + bpfsize, (long)p, 0);
 }
 
 #define KLCHLP_BPF_RUN(_err_ret, _bpf, _bpfsize, ...) ({ \
         U64 _ret = (_err_ret); \
-        MYBPF_PARAM_S _p = {0}; \
+        SPF_PARAM_S _p = {0}; \
         _p.p[0] = (long)BS_ARG_GET(1, ##__VA_ARGS__); \
         _p.p[1] = (long)BS_ARG_GET(2, ##__VA_ARGS__); \
         _p.p[2] = (long)BS_ARG_GET(3, ##__VA_ARGS__); \
@@ -476,9 +471,9 @@ static __always_inline int _KLCHLP_BpfRun(void *bpf, int bpfsize, MYBPF_PARAM_S 
         if (_KLCHLP_BpfRun(_bpf, _bpfsize, &_p) >= 0) _ret = KLCHLP_Self(&_p.bpf_ret); \
         _ret; })
 
-static __always_inline U64 _KLCHLP_IDRun(U64 id, long err_ret, MYBPF_PARAM_S *p)
+static __always_inline U64 _KLCHLP_IDRun(char *group, U64 id, long err_ret, SPF_PARAM_S *p)
 {
-    long ret = _klc_helper(KLCHELP_ID_LOAD_RUN, id, (long)p, 0, 0);
+    long ret = _klc_helper(KLCHELP_ID_FUNC_RUN, id, (long)p, (long)group, 0);
     if (ret < 0) {
         
         return err_ret;
@@ -487,19 +482,30 @@ static __always_inline U64 _KLCHLP_IDRun(U64 id, long err_ret, MYBPF_PARAM_S *p)
     return KLCHLP_Self(&p->bpf_ret);
 }
 
-#define KLCHLP_IDRun(_id, _err_ret, ...) ({ \
-    MYBPF_PARAM_S _p; _p.bpf_ret = 0; \
+#define KLCHLP_GlobalIDRun(_id, _err_ret, ...) ({ \
+    SPF_PARAM_S _p; _p.bpf_ret = 0; \
     _p.p[0] = (long)BS_ARG_GET(1, ##__VA_ARGS__); \
     _p.p[1] = (long)BS_ARG_GET(2, ##__VA_ARGS__); \
     _p.p[2] = (long)BS_ARG_GET(3, ##__VA_ARGS__); \
     _p.p[3] = (long)BS_ARG_GET(4, ##__VA_ARGS__); \
     _p.p[4] = (long)BS_ARG_GET(5, ##__VA_ARGS__); \
-    _KLCHLP_IDRun(_id, _err_ret, &_p); \
+    _KLCHLP_IDRun(NULL, (_id), (_err_ret), &_p); \
+})
+#define KLCHLP_IDRun(...) KLCHLP_GlobalIDRun(__VA_ARGS__)
+
+#define KLCHLP_GroupIDRun(_group, _id, _err_ret, ...) ({ \
+    SPF_PARAM_S _p; _p.bpf_ret = 0; \
+    _p.p[0] = (long)BS_ARG_GET(1, ##__VA_ARGS__); \
+    _p.p[1] = (long)BS_ARG_GET(2, ##__VA_ARGS__); \
+    _p.p[2] = (long)BS_ARG_GET(3, ##__VA_ARGS__); \
+    _p.p[3] = (long)BS_ARG_GET(4, ##__VA_ARGS__); \
+    _p.p[4] = (long)BS_ARG_GET(5, ##__VA_ARGS__); \
+    _KLCHLP_IDRun((_group), (_id), (_err_ret), &_p); \
 })
 
-static __always_inline U64 _KLCHLP_NameRun(char *name, long err_ret, MYBPF_PARAM_S *p)
+static __always_inline U64 _KLCHLP_NameRun(char *group, char *name, long err_ret, SPF_PARAM_S *p)
 {
-    long ret = _klc_helper(KLCHELP_NAME_LOAD_RUN, (long)name, (long)p, 0, 0);
+    long ret = _klc_helper(KLCHELP_NAME_FUNC_RUN, (long)name, (long)p, (long)group, 0);
     if (ret < 0) { 
         
         return err_ret;
@@ -508,18 +514,30 @@ static __always_inline U64 _KLCHLP_NameRun(char *name, long err_ret, MYBPF_PARAM
     return KLCHLP_Self(&p->bpf_ret); 
 }
 
-#define KLCHLP_NameRun(name, _err_ret, ...) ({ \
-    char _name[KLC_NAME_SIZE] = name; \
-    MYBPF_PARAM_S _p; _p.bpf_ret = 0; \
+#define KLCHLP_GlobalNameRun(_name, _err_ret, ...) ({ \
+    char __name[KLC_NAME_SIZE] = _name; \
+    SPF_PARAM_S _p; _p.bpf_ret = 0; \
     _p.p[0] = (long)BS_ARG_GET(1, ##__VA_ARGS__); \
     _p.p[1] = (long)BS_ARG_GET(2, ##__VA_ARGS__); \
     _p.p[2] = (long)BS_ARG_GET(3, ##__VA_ARGS__); \
     _p.p[3] = (long)BS_ARG_GET(4, ##__VA_ARGS__); \
     _p.p[4] = (long)BS_ARG_GET(5, ##__VA_ARGS__); \
-    _KLCHLP_NameRun(_name, _err_ret, &_p); \
+    _KLCHLP_NameRun(NULL, __name, (_err_ret), &_p); \
+})
+#define KLCHLP_NameRun(...)  KLCHLP_GlobalNameRun(__VA_ARGS__)
+
+#define KLCHLP_GroupNameRun(_group, _name, _err_ret, ...) ({ \
+    char __name[KLC_NAME_SIZE] = _name; \
+    SPF_PARAM_S _p; _p.bpf_ret = 0; \
+    _p.p[0] = (long)BS_ARG_GET(1, ##__VA_ARGS__); \
+    _p.p[1] = (long)BS_ARG_GET(2, ##__VA_ARGS__); \
+    _p.p[2] = (long)BS_ARG_GET(3, ##__VA_ARGS__); \
+    _p.p[3] = (long)BS_ARG_GET(4, ##__VA_ARGS__); \
+    _p.p[4] = (long)BS_ARG_GET(5, ##__VA_ARGS__); \
+    _KLCHLP_NameRun((_group), __name, (_err_ret), &_p); \
 })
 
-static __always_inline int KLCHLP_MapRunExt(void *map, void *key, MYBPF_PARAM_S *p)
+static __always_inline int KLCHLP_MapRunExt(void *map, void *key, SPF_PARAM_S *p)
 {
     void *code = bpf_map_lookup_elem(map, key);
     if (! code) {
@@ -532,7 +550,7 @@ static __always_inline int KLCHLP_MapRunExt(void *map, void *key, MYBPF_PARAM_S 
         U64 _ret = (_err_ret); \
         void *_code = bpf_map_lookup_elem(_map, _key); \
         if (_code) { \
-            MYBPF_PARAM_S _p; _p.bpf_ret = 0; \
+            SPF_PARAM_S _p; _p.bpf_ret = 0; \
             _p.p[0] = (long)BS_ARG_GET(1, ##__VA_ARGS__); \
             _p.p[1] = (long)BS_ARG_GET(2, ##__VA_ARGS__); \
             _p.p[2] = (long)BS_ARG_GET(3, ##__VA_ARGS__); \

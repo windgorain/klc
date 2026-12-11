@@ -15,15 +15,15 @@ extern "C" {
 #endif
 
 #ifndef PACKET_HOST
-#define PACKET_HOST		    0		/* To us		*/
-#define PACKET_BROADCAST	1		/* To all		*/
-#define PACKET_MULTICAST	2		/* To group		*/
-#define PACKET_OTHERHOST	3		/* To someone else 	*/
-#define PACKET_OUTGOING		4		/* Outgoing of any type */
-#define PACKET_LOOPBACK		5		/* MC/BRD frame looped back */
-#define PACKET_USER		    6		/* To user space	*/
-#define PACKET_KERNEL		7		/* To kernel space	*/
-#define PACKET_FASTROUTE	6		/* Fastrouted frame	*/
+#define PACKET_HOST		    0		
+#define PACKET_BROADCAST	1		
+#define PACKET_MULTICAST	2		
+#define PACKET_OTHERHOST	3		
+#define PACKET_OUTGOING		4		
+#define PACKET_LOOPBACK		5		
+#define PACKET_USER		    6		
+#define PACKET_KERNEL		7		
+#define PACKET_FASTROUTE	6		
 #endif
 
 #ifndef CHECKSUM_NONE
@@ -38,11 +38,7 @@ extern "C" {
 
 struct sk_buff;
 
-/*
- *	Increase the headroom of an empty &sk_buff by reducing the tail
- *	room. This is only allowed for an empty buffer.
- *  将skb->data += len; skb->tail += len;
- */
+
 static inline void skb_reserve(struct sk_buff *skb, int len)
 {
     static void (*skb_reserve_fn)(void *, int) = NULL;
@@ -62,7 +58,7 @@ static inline void skb_reserve(struct sk_buff *skb, int len)
     }
 }
 
-/* 底层的skb创建函数 */
+
 static inline struct sk_buff * alloc_skb(unsigned int size, unsigned int priority)
 {
     static void * (*alloc_skb_fn)(unsigned int, unsigned int) = NULL;
@@ -82,13 +78,13 @@ static inline struct sk_buff * alloc_skb(unsigned int size, unsigned int priorit
     }
 }
 
-/* 将klc_gfp_flag转换成内核gfp_flag后调用alloc_skb */
+
 static inline struct sk_buff * klc_alloc_skb(unsigned int size, U32 klc_gfp_flag)
 {
     return alloc_skb(size, klc_gfp_flags(klc_gfp_flag));
 }
 
-/* 创建一个skb, 自动增加一个head room: LL_MAX_HEADER  */
+
 static inline struct sk_buff * klc_create_skb(unsigned int size, U32 klc_gfp_flag)
 {
     struct sk_buff *skb = klc_alloc_skb(size + LL_MAX_HEADER, klc_gfp_flag);
@@ -134,7 +130,7 @@ static inline KLC_SKB_STRUCT_INFO_S * klc_get_skb_struct_info(void)
     return &info;
 }
 
-/* 返回 skb->len, 报文总长度 */
+
 static inline int klc_skb_len(struct sk_buff *skb)
 {
     KLC_SKB_STRUCT_INFO_S *info = klc_get_skb_struct_info();
@@ -147,7 +143,7 @@ static inline int klc_skb_len(struct sk_buff *skb)
     return *ptr;
 }
 
-/* 返回 skb->data_len, 非线性区数据长度 */
+
 static inline int klc_skb_data_len(struct sk_buff *skb)
 {
     KLC_SKB_STRUCT_INFO_S *info = klc_get_skb_struct_info();
@@ -160,7 +156,7 @@ static inline int klc_skb_data_len(struct sk_buff *skb)
     return *ptr;
 }
 
-/* 返回线性区数据长度 */
+
 static inline int klc_skb_head_len(struct sk_buff *skb)
 {
     int len = klc_skb_len(skb);
@@ -197,7 +193,7 @@ static inline void * skb_tail_pointer(struct sk_buff *skb)
     return skb_tail_pointer_fn(skb);
 }
 
-static inline void klc_skb_set_dev(struct sk_buff *skb, void *dev /* struct net_device */)
+static inline void klc_skb_set_dev(struct sk_buff *skb, void *dev )
 {
     KLC_SKB_STRUCT_INFO_S *info = klc_get_skb_struct_info();
     if (! info) {
@@ -213,7 +209,7 @@ static inline void klc_skb_set_dev(struct sk_buff *skb, void *dev /* struct net_
     }
 }
 
-/* 获取skb->dev */
+
 static inline void * klc_skb_dev(struct sk_buff *skb)
 {
     KLC_SKB_STRUCT_INFO_S *info = klc_get_skb_struct_info();
@@ -231,7 +227,7 @@ static inline void * klc_skb_dev(struct sk_buff *skb)
     }
 }
 
-/* 获取skb入接口, 如果是cpu则为0, 出错返回-1 */
+
 static inline int klc_skb_iif(struct sk_buff *skb)
 {
     KLC_SKB_STRUCT_INFO_S *info = klc_get_skb_struct_info();
@@ -244,7 +240,7 @@ static inline int klc_skb_iif(struct sk_buff *skb)
     return *ptr;
 }
 
-static inline void klc_skb_set_protocol(struct sk_buff *skb, U16 protocol/* 网络序, 例如htons(ETH_P_IP) */)
+static inline void klc_skb_set_protocol(struct sk_buff *skb, U16 protocol)
 {
     KLC_SKB_STRUCT_INFO_S *info = klc_get_skb_struct_info();
     if (! info) {
@@ -375,7 +371,7 @@ static inline void kfree_skb(void *skb)
     free_skb_fn(skb);
 }
 
-/* 将碎片区（frags）的数据“拉”进线性区 */
+
 static inline BOOL_T pskb_may_pull(struct sk_buff *skb, unsigned int len)
 {
     static BOOL_T (*pskb_may_pull_fn)(void *, unsigned int) = NULL;
@@ -395,8 +391,8 @@ static inline BOOL_T pskb_may_pull(struct sk_buff *skb, unsigned int len)
     }
 }
 
-/* 在 skb 尾部追加数据: 把 skb->tail 往后移动 len 字节, 把 skb->len 增加 len 字节 */
-/* 返回增加的数据头部 */
+
+
 static inline void * skb_put(struct sk_buff *skb, unsigned int len)
 {
     static void * (*skb_put_fn)(void *, unsigned int) = NULL;
@@ -416,7 +412,7 @@ static inline void * skb_put(struct sk_buff *skb, unsigned int len)
     }
 }
 
-/* skb_put并且清0, 尾部扩展可用数据区, skb->tail和skb->len同时增加len  */
+
 static inline void * skb_put_zero(struct sk_buff *skb, unsigned int len)
 {
     void *tmp = skb_put(skb, len);
@@ -426,7 +422,7 @@ static inline void * skb_put_zero(struct sk_buff *skb, unsigned int len)
     return tmp;
 }
 
-/* skb_put并且copy数据 */
+
 static inline void *skb_put_data(struct sk_buff *skb, const void *data, unsigned int len)
 {
 	void *tmp = skb_put(skb, len);
@@ -436,7 +432,7 @@ static inline void *skb_put_data(struct sk_buff *skb, const void *data, unsigned
 	return tmp;
 }
 
-/* 砍掉头部len长度的数据 */
+
 static inline void * skb_pull(struct sk_buff *skb, unsigned int len)
 {
     static void * (*skb_pull_fn)(void *, unsigned int) = NULL;
@@ -456,7 +452,7 @@ static inline void * skb_pull(struct sk_buff *skb, unsigned int len)
     }
 }
 
-/* 在skb头部增加数据: skb->data -=len; skb->len += len */
+
 static inline void * skb_push(struct sk_buff *skb, unsigned int len)
 {
     static void * (*skb_push_fn)(struct sk_buff *skb, unsigned int len) = NULL;
@@ -477,7 +473,7 @@ static inline void * skb_push(struct sk_buff *skb, unsigned int len)
     }
 }
 
-/* 将缓冲区长度缩减到指定的len，多余的尾部数据会被砍掉. 该函数要求 skb 必须是线性的 */
+
 static inline void skb_trim(struct sk_buff *skb, unsigned int len)
 {
     static void (*skb_trim_fn)(struct sk_buff *skb, unsigned int len) = NULL;
@@ -498,7 +494,7 @@ static inline void skb_trim(struct sk_buff *skb, unsigned int len)
     }
 }
 
-/* 如果你的 skb 是非线性的（包含 frags 或 frag_list），或者你不确定它是否线性，应当使用 pskb_trim */
+
 static inline int pskb_trim(struct sk_buff *skb, unsigned int len)
 {
     static int (*pskb_trim_fn)(struct sk_buff *skb, unsigned int len) = NULL;
@@ -519,7 +515,7 @@ static inline int pskb_trim(struct sk_buff *skb, unsigned int len)
     }
 }
 
-/* 	将skb->network_header设置为skb->data相对于skb->head的偏移, 也就是默认当前的skb->data就是network_header */
+
 static inline void skb_reset_network_header(struct sk_buff *skb)
 {
     static void (*skb_reset_network_header_fn)(void *) = NULL;
@@ -533,7 +529,7 @@ static inline void skb_reset_network_header(struct sk_buff *skb)
     return skb_reset_network_header_fn(skb);
 }
 
-/* 	将skb->network_header设置为(skb->data + offset)相对于skb->head的偏移 */
+
 static inline void skb_set_network_header(struct sk_buff *skb, const int offset)
 {
     static void (*skb_set_network_header_fn)(void *, const int) = NULL;
@@ -553,7 +549,7 @@ static inline void skb_set_network_header(struct sk_buff *skb, const int offset)
     }
 }
 
-/* 	将skb->transport_header设置为skb->data相对于skb->head的偏移, 也就是默认当前的skb->data就是transport_header*/
+
 static inline void skb_reset_transport_header(struct sk_buff *skb)
 {
     static void (*skb_reset_transport_header_fn)(void *) = NULL;
@@ -567,7 +563,7 @@ static inline void skb_reset_transport_header(struct sk_buff *skb)
     return skb_reset_transport_header_fn(skb);
 }
 
-/* 将skb->transport_header设置为(skb->data + offset)相对于skb->head的偏移 */
+
 static inline void skb_set_transport_header(struct sk_buff *skb, const int offset)
 {
     static void (*skb_set_transport_header_fn)(void *, const int) = NULL;
@@ -587,7 +583,7 @@ static inline void skb_set_transport_header(struct sk_buff *skb, const int offse
     }
 }
 
-/* 	将skb->mac_header设置为skb->data相对于skb->head的偏移, 也就是默认当前的skb->data就是mac_header*/
+
 static inline void skb_reset_mac_header(struct sk_buff *skb)
 {
     static void (*skb_reset_mac_header_fn)(void *) = NULL;
@@ -601,7 +597,7 @@ static inline void skb_reset_mac_header(struct sk_buff *skb)
     return skb_reset_mac_header_fn(skb);
 }
 
-/* 将skb->mac_header设置为(skb->data + offset)相对于skb->head的偏移 */
+
 static inline void skb_set_mac_header(struct sk_buff *skb, const int offset)
 {
     static void (*skb_set_mac_header_fn)(void *, const int) = NULL;
@@ -621,7 +617,7 @@ static inline void skb_set_mac_header(struct sk_buff *skb, const int offset)
     }
 }
 
-/* 设置skb发送时使用网卡的哪个队列 */
+
 static inline void skb_set_queue_mapping(struct sk_buff *skb, U16 queue_mapping)
 {
     static void (*skb_set_queue_mapping_fn)(void *, U16) = NULL;
@@ -682,4 +678,4 @@ static inline struct sk_buff * skb_copy(struct sk_buff *skb, unsigned int gfp_fl
 #ifdef __cplusplus
 }
 #endif
-#endif //KLC_SYM_SKB_H_
+#endif 

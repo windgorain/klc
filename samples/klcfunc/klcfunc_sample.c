@@ -6,15 +6,13 @@
 ******************************************************************************/
 #include "utl/int_types.h"
 #include "utl/ulc_user.h"
-#include "utl/mybpf_spf_sec.h"
-#include "spf/spf_def.h"
+#include "utl/spf_sec_def.h"
 #include "spf/spf_string.h"
 
 #define NAMEFUNC_TEST "namefunc_test"
 #define TEST_ID 10001022
 
-
-SEC_NAME_FUNC(NAMEFUNC_TEST)
+SEC_GLOBAL_NAME_FUNC(NAMEFUNC_TEST)
 U64 _test1(void *data, void *data_end)
 {
     int i;
@@ -29,8 +27,7 @@ U64 _test1(void *data, void *data_end)
     return sum;
 }
 
-
-SEC_ID_FUNC(TEST_ID)
+SEC_GLOBAL_ID_FUNC(TEST_ID)
 U64 _test2(void *data, void *data_end)
 {
     int i;
@@ -45,7 +42,7 @@ U64 _test2(void *data, void *data_end)
     return sum;
 }
 
-SEC_NAME_FUNC("find_host")
+SEC_GLOBAL_NAME_FUNC("find_host")
 int _find_host(void *data, void *data_end, OUT char *host, int host_size)
 {
     void * host_begin = strnstr(data, "\r\nHost:", data_end - data);

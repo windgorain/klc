@@ -3,8 +3,8 @@
 * Author:      Xingang.Li  Version: 1.0
 * Description:
 ******************************************************************************/
-#ifndef _MYBPF_AOT_DEF_H
-#define _MYBPF_AOT_DEF_H
+#ifndef _SPF_PROG_DEF_H
+#define _SPF_PROG_DEF_H
 #ifdef __cplusplus
 extern "C"
 {
@@ -19,9 +19,9 @@ typedef struct {
     void *maps __attribute__((aligned(8))); 
     void **global_map_data __attribute__((aligned(8)));
     void *loader_node __attribute__((aligned(8)));
-}MYBPF_AOT_PROG_CTX_S;
+}SPF_PROG_CTX_S;
 
 #ifdef __cplusplus
 }
 #endif
-#endif 
+#endif
