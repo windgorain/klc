@@ -98,6 +98,7 @@ typedef enum {
     SPF_GW_TYPE_XDP,    
     SPF_GW_TYPE_TC,     
     SPF_GW_TYPE_DATA,   
+    SPF_GW_TYPE_NF,     
 
     SPF_GW_TYPE_MAX
 }SPF_GW_TYPE_E;

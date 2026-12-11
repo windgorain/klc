@@ -9,7 +9,7 @@
 #include "linux/bpf_verifier.h"
 #include "linux/freezer.h"
 #include "../base/klcko_pt.h"
-#include "utl/spf_sys_def.h"
+#include "utl/spf_sys_tc_def.h"
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(4,18,0)
 #define KLCKO_OSBASE_BPF_OPS 

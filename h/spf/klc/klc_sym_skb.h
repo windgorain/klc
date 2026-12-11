@@ -164,6 +164,7 @@ static inline int klc_skb_head_len(struct sk_buff *skb)
     return len - data_len;
 }
 
+
 static inline void * klc_skb_data(struct sk_buff *skb)
 {
     KLC_SKB_STRUCT_INFO_S *info = klc_get_skb_struct_info();
@@ -178,6 +179,17 @@ static inline void * klc_skb_data(struct sk_buff *skb)
     } else {
         return *ptr;
     }
+}
+
+
+static inline void * klc_skb_head_end(struct sk_buff *skb)
+{
+    void *data = klc_skb_data(skb);
+    if (! data) {
+        return NULL;
+    }
+
+    return data + klc_skb_head_len(skb);
 }
 
 static inline void * skb_tail_pointer(struct sk_buff *skb)
