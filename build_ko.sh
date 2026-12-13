@@ -14,7 +14,7 @@ else
 fi
 
 cd src_linux/klc/ko/
-make
+make || exit 1
 cp *.ko ../../../bin/
 cd - > /dev/null
 
