@@ -249,7 +249,7 @@ static void ulc_sys_usleep(U64 us)
 
 static inline int ulc_sys_puts(const char *str)
 {
-    KO_Print("%s\n", str);
+    KO_InfoPrint("%s\n", str);
     return 0;
 }
 

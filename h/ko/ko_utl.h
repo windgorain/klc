@@ -14,26 +14,12 @@ extern "C"
 {
 #endif
 
-#define KO_Print(fmt, ...) \
-    do { \
-        printk_ratelimited(KERN_INFO fmt, ##__VA_ARGS__); \
-    } while(0)
+#define KO_ErrPrint(fmt, ...) printk_ratelimited(KERN_ERR fmt, ##__VA_ARGS__)
+#define KO_InfoPrint(fmt, ...) printk_ratelimited(KERN_INFO fmt, ##__VA_ARGS__)
 
-#define KO_PrintLn() \
-    do { \
-        printk_ratelimited(KERN_INFO "Line: %d\n", __LINE__); \
-    } while(0)
+#define KO_PrintLn() KO_InfoPrint("Line: %d\n", __LINE__)
 
-#ifndef list_next_or_null_rcu
-#define list_next_or_null_rcu(head, ptr, type, member) \
-({ \
-	struct list_head *__head = (head); \
-	struct list_head *__ptr = (ptr); \
-	struct list_head *__next = READ_ONCE(__ptr->next); \
-	likely(__next != __head) ? list_entry_rcu(__next, type, \
-						  member) : NULL; \
-})
-#endif
+#define KO_Print(fmt, ...) KO_InfoPrint(fmt, ##__VA_ARGS__)
 
 #ifdef setup_timer
 #define KO_SETUP_TIMER setup_timer

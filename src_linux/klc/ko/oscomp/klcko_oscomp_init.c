@@ -20,7 +20,7 @@ static KUTL_MODINIT_S g_klcko_oscomp_init[] = {
 static int __init klcko_oscomp_init(void)
 {
     if (KModinit_Init(g_klcko_oscomp_init) < 0) {
-        KO_Print("Load ko error \n");
+        KO_ErrPrint("Load ko error \n");
         return -1;
     }
 

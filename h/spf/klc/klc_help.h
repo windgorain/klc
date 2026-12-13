@@ -441,9 +441,9 @@ static __always_inline void KLCHLP_PrintL(char *str, int len)
     BPF_Print("%s", info);
 }
 
-static __always_inline void * _KLCHLP_GetGNameFunc(char *name)
+static __always_inline void * _KLCHLP_GetGNameFunc(char *func_name)
 {
-    U64 ret = _klc_helper(KLCHELP_GET_NAME_FUNC, 0, (long)name, 0, 0);
+    U64 ret = _klc_helper(KLCHELP_GET_NAME_FUNC, (long)func_name, 0, 0, 0);
     if (ret == KLC_RET_ERR) {
         return NULL;
     }
@@ -460,7 +460,7 @@ static __always_inline int _KLCHLP_BpfRun(void *bpf, int bpfsize, SPF_PARAM_S *p
     return _klc_helper(KLCHELP_BPF_RUN, (long)bpf, (long)bpf + bpfsize, (long)p, 0);
 }
 
-#define KLCHLP_BPF_RUN(_err_ret, _bpf, _bpfsize, ...) ({ \
+#define KLCHLP_RunBytecode(_err_ret, _bpf, _bpfsize, ...) ({ \
         U64 _ret = (_err_ret); \
         SPF_PARAM_S _p = {0}; \
         _p.p[0] = (long)BS_ARG_GET(1, ##__VA_ARGS__); \

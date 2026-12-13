@@ -25,7 +25,7 @@ static KUTL_MODINIT_S g_klcko_impl_init[] = {
 static int __init klcko_impl_init(void)
 {
     if (KModinit_Init(g_klcko_impl_init) < 0) {
-        KO_Print("Klc load error");
+        KO_ErrPrint("Klc load error");
         return -1;
     }
 

@@ -41,11 +41,12 @@ static inline u64 _klc_base_call(u64 cmd, u64 p2, u64 p3, u64 p4, u64 p5)
         ret = func(cmd, p2, p3, p4, p5);
     } else {
         ret = KLC_RET_ERR;
-        KO_Print("Can't find class %d \n", class);
+        KO_ErrPrint("Can't find class %d \n", class);
     }
 
     return ret;
 }
+
 
 u64 bpf_map_update_ele(u64 cmd, u64 p2, u64 p3, u64 p4, u64 p5)
 {

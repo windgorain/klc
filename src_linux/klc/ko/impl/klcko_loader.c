@@ -7,7 +7,7 @@
 #include "ko/ko_nl.h"
 #include "ko/ko_utl.h"
 #include "klc/klc_nl_def.h"
-#include "utl/spf_ioctl_lib.h"
+#include "utl/spf_ctl_def.h"
 #include "utl/spf_loader.h"
 #include "utl/spf_bare_def.h"
 #include "utl/spf_hookpoint_def.h"
@@ -24,6 +24,11 @@ static int _klcko_loader_load_bare(KLC_LOAD_BARE_NL_S *d)
     int ret;
     SPF_PARAM_S p = {0};
 
+    if (g_spf_ctrl) {
+        KO_ErrPrint("Load bare failed. An other bare has loaded. \n");
+        return KO_ERR_EXIST;
+    }
+
     ret = KLC_LoadBare(d->data, d->len, NULL, &g_klcko_bare);
     if (ret < 0) {
         return ret;
@@ -34,60 +39,11 @@ static int _klcko_loader_load_bare(KLC_LOAD_BARE_NL_S *d)
 
     g_spf_ctrl = (void*)(long)p.bpf_ret;
     if (! g_spf_ctrl) {
-        KO_Print("Can't get spf ctrl \n");
+        KO_ErrPrint("Can't get spf ctrl \n");
         return KO_ERR_FAIL;
     }
 
     return 0;
-}
-
-static int _klcko_loader_load_spf(KLC_LOAD_SPF_NL_S *d)
-{
-    SPF_LOADER_PARAM_S p = {0};
-    FILE_MEM_S m;
-
-    if (! g_spf_ctrl) {
-        KO_Print("Klc not ready\n");
-        return KO_ERR_NOT_READY;
-    }
-
-    m.data = d->data;
-    m.len = d->data_len;
-
-    p.m = &m;
-    p.group_name = d->group_name;
-    p.instance = d->instance;
-    p.filename = d->filename;
-    p.flag = d->flag;
-    p.maps_fds = d->maps_fd;
-    p.map_count = d->map_count;
-
-    if (g_spf_ctrl->load_instance(&p) < 0) {
-        return KO_ERR_FAIL;
-    }
-
-    return 0;
-}
-
-static int _klcko_loader_unload_instance(KLC_GROUP_INSTANCE_NL_S *d)
-{
-    SPF_GROUP_INSTANCE_MATCH_S gi = {0};
-
-    if (! g_spf_ctrl) {
-        KO_Print("Klc not ready\n");
-        return KO_ERR_NOT_READY;
-    }
-    
-    if (d->instance[0] == '\0') {
-        g_spf_ctrl->unload_group_all_instance(d->group_name);
-        return 0;
-    }
-
-    gi.match_instance_prefix = d->match_instance_prefix;
-    gi.group_name = d->group_name;
-    gi.instance = d->instance;
-
-    return g_spf_ctrl->unload_instance(&gi);
 }
 
 static void _klcko_loader_fini(void)
@@ -104,11 +60,11 @@ static void _klcko_loader_fini(void)
 
 static int _klcko_spf_do_cmd(char *group_name, int argc, U64 *argv, OUT void *reply, int reply_size)
 {
-    SPF_PROG_RUN_S r = {0};
+    SPF_RUN_HOOKPOINT_S r = {0};
     SPF_PARAM_S p = {0};
 
     if (! g_spf_ctrl) {
-        KO_Print("Klc not ready\n");
+        KO_ErrPrint("Klc not ready\n");
         return KO_ERR_NOT_READY;
     }
 
@@ -121,17 +77,7 @@ static int _klcko_spf_do_cmd(char *group_name, int argc, U64 *argv, OUT void *re
     r.type = SPF_HP_CMD;
     r.param = &p;
 
-    return g_spf_ctrl->run_hookpoint(&r);
-}
-
-static int _klcko_loader_attach_gw(KLC_ATTACH_GW_NL_S *d)
-{
-    return g_spf_ctrl->attach_gw(d->group_name, d->sub_gw, d->to_gw, d->slot);
-}
-
-static int _klcko_loader_detach_gw(KLC_DETACH_GW_NL_S *d)
-{
-    return g_spf_ctrl->detach_gw(d->group_name, d->from_gw, d->slot);
+    return g_spf_ctrl->spf_ctl(SPF_CTL_RUN_HOOKPOINT, &r);
 }
 
 static int _klcko_loader_run_cmd(KLC_SPF_CMD_NL_S *d, OUT char *reply, int reply_size, OUT int *reply_len)
@@ -140,7 +86,7 @@ static int _klcko_loader_run_cmd(KLC_SPF_CMD_NL_S *d, OUT char *reply, int reply
     int i, ret;
     
     if (d->argc > KLC_SPF_CMD_ARGC_MAX) {
-        KO_Print("argc count exceed \n");
+        KO_ErrPrint("argc count exceed \n");
         return KO_ERR_BAD_PARAM;
     }
 
@@ -165,56 +111,12 @@ static int _klcko_loader_run_cmd(KLC_SPF_CMD_NL_S *d, OUT char *reply, int reply
     return ret;
 }
 
-static int _klcko_loader_ioctl(KLC_LOADER_IOCTL_S *d, OUT void *reply, int reply_size, OUT int *reply_len)
+static int _klcko_loader_scmd(void *in, int in_len, OUT void *out, int out_size, OUT int *out_len)
 {
-    SPF_IOCTL_S io = {0};
-    int len;
-
-    if (! g_spf_ctrl) {
-        KO_Print("Klc not ready\n");
-        return KO_ERR_NOT_READY;
+    int len = g_spf_ctrl->spf_sctl(in, in_len, out, out_size);
+    if (len >= 0) {
+        *out_len = len;
     }
-
-    io.in_data = d->in_data;
-    io.out_data = reply;
-    io.in_data_len = d->in_data_len;
-    io.out_data_size = reply_size;
-
-    len = g_spf_ctrl->loader_ioctl(d->cmd, &io);
-    if (len > 0) {
-        *reply_len = len;
-    }
-
-    return len;
-}
-
-static int _klcko_module_ioctl(KLC_MODULE_IOCTL_S *d, OUT void *reply, int reply_size, OUT int *reply_len)
-{
-    SPF_IOCTL_S io = {0};
-    SPF_PROG_IOCTL_S io_d = {0};
-    int len;
-
-    if (! g_spf_ctrl) {
-        KO_Print("Klc not ready\n");
-        return KO_ERR_NOT_READY;
-    }
-
-    io.in_data = d->in_data;
-    io.out_data = reply;
-    io.in_data_len = d->in_data_len;
-    io.out_data_size = reply_size;
-
-    io_d.match_prefix = d->match_prefix;
-    io_d.group_name = d->group_name;
-    io_d.instance = d->instance;
-    io_d.cmd = d->cmd;
-    io_d.ioctl = &io;
-
-    len = g_spf_ctrl->module_ioctl(&io_d);
-    if (len > 0) {
-        *reply_len = len;
-    }
-
     return len;
 }
 
@@ -226,20 +128,10 @@ static int _klcko_load_nl_do(int cmd, void *data, int data_len, OUT void *reply,
 
     if (cmd == KLC_NL_LOAD_BARE) {
         return _klcko_loader_load_bare(data);
-    } else if (cmd == KLC_NL_LOAD_SPF) {
-        return _klcko_loader_load_spf(data);
-    } else if (cmd == KLC_NL_UNLOAD_INSTANCE) {
-        return _klcko_loader_unload_instance(data);
+    } else if (cmd == KLC_NL_SPF_SCMD) {
+        return _klcko_loader_scmd(data, data_len, reply, reply_size, reply_len);
     } else if (cmd == KLC_NL_SPF_RUN_CMD) {
         return _klcko_loader_run_cmd(data, reply, reply_size, reply_len);
-    } else if (cmd == KLC_NL_LOADER_IOCTL) {
-        return _klcko_loader_ioctl(data, reply, reply_size, reply_len);
-    } else if (cmd == KLC_NL_MODULE_IOCTL) {
-        return _klcko_module_ioctl(data, reply, reply_size, reply_len);
-    } else if (cmd == KLC_NL_ATTACH_GW) {
-        return _klcko_loader_attach_gw(data);
-    } else if (cmd == KLC_NL_DETACH_GW) {
-        return _klcko_loader_detach_gw(data);
     }
 
     return KO_ERR_BAD_PARAM;

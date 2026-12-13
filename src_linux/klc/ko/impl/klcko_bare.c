@@ -54,7 +54,7 @@ static int _klc_bare_check_depends(SPF_BARE_HDR_S *hdr, const void **tmp_helpers
         int helper_id = ntohl(helpers[i]);
         void *fn = ulc_get_helper(helper_id, tmp_helpers);
         if (! fn) {
-            KO_Print("Not support helper %d\n", helper_id);
+            KO_ErrPrint("Not support helper %d\n", helper_id);
             return KO_ERR_NO_SUCH;
         }
     }
@@ -69,24 +69,24 @@ static int _klc_bare_check(SPF_BARE_HDR_S *hdr, int mem_len, const void **tmp_he
 
     if (mem_len <= sizeof(*hdr)) {
         
-        KO_Print("Bare file too small\n");
+        KO_ErrPrint("Bare file too small\n");
         return KO_ERR_FAIL;
     }
 
     if (hdr->magic != htonl(SPF_BARE_MAGIC)) {
         
-        KO_Print("Magic not match\n");
+        KO_ErrPrint("Magic not match\n");
         return KO_ERR_FAIL;
     }
 
     size = ntohl(hdr->total_size);
     if (size > mem_len) {
-        KO_Print("Bare file too small\n");
+        KO_ErrPrint("Bare file too small\n");
         return KO_ERR_FAIL;
     }
 
     if ((! hdr->arch) || (hdr->arch != ARCH_LocalArch())) {
-        KO_Print("Jit arch not matched\n");
+        KO_ErrPrint("Jit arch not matched\n");
         return KO_ERR_FAIL;
     }
 
@@ -130,7 +130,7 @@ static int _klc_bare_make_exe(void *fn, int pages)
     void * (*func3)(void *) = KLCKO_GetKV(KLC_KV_FIND_VM_AREA);
 
     if ((! func1) || (! func2) || (! func3)) {
-        KO_Print("Can't get func\n");
+        KO_ErrPrint("Can't get func\n");
         return KO_ERR_FAIL;
     }
 
@@ -143,13 +143,13 @@ static int _klc_bare_make_exe(void *fn, int pages)
 
     ret = func1(fn, pages);
     if (ret < 0) {
-        KO_Print("func1 error:%d\n", ret);
+        KO_ErrPrint("func1 error:%d\n", ret);
         return ret;
     }
 
     ret = func2(fn, pages);
     if (ret < 0) {
-        KO_Print("func2 error:%d\n", ret);
+        KO_ErrPrint("func2 error:%d\n", ret);
         return ret;
     }
 
@@ -178,7 +178,7 @@ static int _klc_bare_load(void *data, int len, const void **tmp_helpers, OUT SPF
     if (bss_size) {
         bss = _klc_bare_malloc_bss(bss_size);
         if (! bss) {
-            KO_Print("Can't malloc bss memory\n");
+            KO_ErrPrint("Can't malloc bss memory\n");
             return KO_ERR_NO_MEMORY;
         }
     }
@@ -193,7 +193,7 @@ static int _klc_bare_load(void *data, int len, const void **tmp_helpers, OUT SPF
     fn = _klc_bare_alloc(alloc_size);
     if (! fn) {
         _klc_bare_free_bss(bss);
-        KO_Print("Can't malloc prog memory\n");
+        KO_ErrPrint("Can't malloc prog memory\n");
         return KO_ERR_FAIL;
     }
 
@@ -201,7 +201,7 @@ static int _klc_bare_load(void *data, int len, const void **tmp_helpers, OUT SPF
     if (_klc_bare_make_exe(fn, pages) < 0) {
         _klc_bare_free_bss(bss);
         _klc_bare_free(fn);
-        KO_Print("Make exe failed\n");
+        KO_ErrPrint("Make exe failed\n");
         return KO_ERR_FAIL;
     }
 

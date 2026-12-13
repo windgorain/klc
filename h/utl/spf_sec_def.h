@@ -67,12 +67,6 @@ enum {
 };
 
 
-
-#define SPF_MOD_IOCTL_GET_MOD_INFO 1000001
-#define SPF_MOD_IOCTL_ENABLE 1000002
-#define SPF_MOD_IOCTL_SET_SELF 1000003  
-
-
 typedef struct {
     char group_name[SPF_GROUP_NAME_SIZE]; 
     U32 enable: 1;

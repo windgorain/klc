@@ -6,7 +6,7 @@
 #ifndef _SPF_MODULE_H_
 #define _SPF_MODULE_H_
 
-#include "utl/spf_ioctl_lib.h"
+#include "utl/spf_ctl_def.h"
 #include "spf/spf_string.h"
 
 #ifdef __cplusplus
@@ -61,8 +61,8 @@ static inline int _spfmod_set_self(OUT SPF_IOCTL_S *d, SPF_MOD_INFO_S *info)
 #define SPF_MOD_COMMON_DEF(_ver, _must_enable) \
     SPF_MODINFO_DEF(_ver, _must_enable); \
     SEC(SPF_SEC_MODULE_IOCTL) \
-    int __dft_module_ioctl(int cmd, SPF_IOCTL_S *d) { \
-    switch (cmd) { \
+    int __dft_module_ioctl(SPF_IOCTL_S *d) { \
+    switch (d->ioctl_cmd) { \
         SPF_MOD_COMMON_CASE \
     } \
     return 0; \

@@ -28,7 +28,7 @@
 
 void klc_print_string(const char *str)
 {
-    KO_Print("%s", str);
+    KO_InfoPrint("%s", str);
 }
 
 U32 klc_gfp_flags(int type)
