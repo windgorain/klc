@@ -24,6 +24,9 @@ cd -
 
 # 测试
 ```
+#编译示例程序
+./build_app.sh
+
 cd bin
 
 #运行hello world

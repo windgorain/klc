@@ -16,6 +16,10 @@ static inline void * IPBPF_GetIPHeader(void *ip_hdr, void *data_end)
 {
     IP_HEAD_S *iph = ip_hdr;
 
+    if (! ip_hdr) {
+        return NULL;
+    }
+
     if ((char*)(iph + 1) > (char*)data_end) {
         return NULL;
     }

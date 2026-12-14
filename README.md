@@ -23,6 +23,9 @@ cd -
 
 # Test
 ```
+# Compile samples
+./build_app.sh
+
 cd bin
 
 #hello world
