@@ -95,17 +95,17 @@ static int _klc_bare_check(SPF_BARE_HDR_S *hdr, int mem_len, const void **tmp_he
 
 static void * _klc_bare_alloc(int size)
 {
-    void * (*execm_alloc)(int, int);
-    void * (*jit_alloc)(int);
+    void * (*fn1)(int, int);
+    void * (*fn2)(int);
 
-    jit_alloc = KLCKO_GetKV(KLC_KV_JIT_ALLOC);
-    if (jit_alloc) {
-        return jit_alloc(size);
+    fn1 = KLCKO_GetKV(KLC_KV_EXECMEM_ALLOC);
+    if (fn1) {
+        return fn1(3, size);
     }
 
-    execm_alloc = KLCKO_GetKV(KLC_KV_EXECMEM_ALLOC);
-    if (execm_alloc) {
-        return execm_alloc(3, size);
+    fn2 = KLCKO_GetKV(KLC_KV_JIT_ALLOC);
+    if (fn2) {
+        return fn2(size);
     }
 
     return NULL;

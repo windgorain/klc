@@ -91,41 +91,19 @@ typedef struct {
     U32 stop: 1; 
 }SPF_EVOB_CTX_S;
 
-typedef enum {
-    SPF_GW_TYPE_NONE = 0, 
-    SPF_GW_TYPE_ANY,
-    SPF_GW_TYPE_XDP,    
-    SPF_GW_TYPE_TC,     
-    SPF_GW_TYPE_DATA,   
-    SPF_GW_TYPE_NF,     
-
-    SPF_GW_TYPE_MAX
-}SPF_GW_TYPE_E;
-
-typedef enum {
-    SPF_GW_CLASS_NONE = 0,  
-    SPF_GW_CLASS_ROOT,
-    SPF_GW_CLASS_LEAF,
-    SPF_GW_CLASS_PIPE,
-    SPF_GW_CLASS_TRAFFIC,
-    SPF_GW_CLASS_CLUSTER,
-
-    SPF_GW_CLASS_MAX,
-}SPF_GW_CLASS_E;
-
 typedef struct {
     U8 gw_class;      
-    U8 gw_in_type;    
-    U8 gw_out_type;
     U32 max_slot;     
+    U64 gw_in_type_bits;    
+    U64 gw_out_type_bits;
 }SPF_GW_INFO_S;
 
 #define SPF_GW_DEF(_class, _in_type, _out_type, _slots) \
 static SPF_GW_INFO_S SEC(SPF_SEC_GWINFO) g_gw_info = { \
     .gw_class = _class, \
-    .gw_in_type = _in_type, \
-    .gw_out_type = _out_type, \
     .max_slot = _slots, \
+    .gw_in_type_bits = _in_type, \
+    .gw_out_type_bits = _out_type, \
 }
 
 enum {

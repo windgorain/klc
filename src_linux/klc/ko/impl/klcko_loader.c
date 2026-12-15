@@ -113,10 +113,18 @@ static int _klcko_loader_run_cmd(KLC_SPF_CMD_NL_S *d, OUT char *reply, int reply
 
 static int _klcko_loader_scmd(void *in, int in_len, OUT void *out, int out_size, OUT int *out_len)
 {
-    int len = g_spf_ctrl->spf_sctl(in, in_len, out, out_size);
+    int len;
+
+    if (! g_spf_ctrl) {
+        KO_ErrPrint("Klc not ready\n");
+        return KO_ERR_NOT_READY;
+    }
+
+    len = g_spf_ctrl->spf_sctl(in, in_len, out, out_size);
     if (len >= 0) {
         *out_len = len;
     }
+
     return len;
 }
 
