@@ -23,7 +23,7 @@ typedef struct {
 
 #define KLC_SPF_CMD_ARGC_MAX 16
 typedef struct {
-    char group_name[SPF_GROUP_NAME_SIZE];
+    char ns_name[SPF_NS_NAME_SIZE];
     char instance[SPF_NAME_SIZE];
     U32 argc;
     char argv[KLC_SPF_CMD_ARGC_MAX][128];

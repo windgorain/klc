@@ -12,7 +12,7 @@ extern "C"
 #endif
 
 #define SPF_NAME_SIZE 32
-#define SPF_GROUP_NAME_SIZE 32
+#define SPF_NS_NAME_SIZE 32
 #define SPF_FILENAME_SIZE 36  
 #define SPF_LOADER_MAX_MAPS 32
 #define SPF_LOADER_MAX_PROGS 32

@@ -58,7 +58,7 @@ static void _klcko_loader_fini(void)
     KLC_UnloadBare(&g_klcko_bare);
 }
 
-static int _klcko_spf_do_cmd(char *group_name, int argc, U64 *argv, OUT void *reply, int reply_size)
+static int _klcko_spf_do_cmd(char *ns_name, int argc, U64 *argv, OUT void *reply, int reply_size)
 {
     SPF_RUN_HOOKPOINT_S r = {0};
     SPF_PARAM_S p = {0};
@@ -72,7 +72,7 @@ static int _klcko_spf_do_cmd(char *group_name, int argc, U64 *argv, OUT void *re
     p.p[1] = (long)argv;
     p.p[2] = (long)reply;
     p.p[3] = reply_size;
-    p.p[4] = (long)group_name;
+    p.p[4] = (long)ns_name;
 
     r.type = SPF_HP_CMD;
     r.param = &p;
@@ -102,7 +102,7 @@ static int _klcko_loader_run_cmd(KLC_SPF_CMD_NL_S *d, OUT char *reply, int reply
         reply[0] = '\0';
     }
 
-    ret = _klcko_spf_do_cmd(d->group_name, d->argc + 1, argv64, reply, reply_size);
+    ret = _klcko_spf_do_cmd(d->ns_name, d->argc + 1, argv64, reply, reply_size);
 
     if (reply) {
         *reply_len = strlen(reply);
