@@ -194,7 +194,7 @@ static int (*_ulc_evob_notify)(U32 event, SPF_PARAM_S *p) = (void*)ULC_ID_EVOB_N
     _p.bpf_ret; \
     })
 
-#define ulc_group_namefunc_run(_err_ret, _name, ...) ({ \
+#define ulc_ns_namefunc_run(_err_ret, _name, ...) ({ \
     SPF_PARAM_S _p = {0}; _p.bpf_ret = (_err_ret); \
     _p.p[0] = (long)BS_ARG_GET(1, ##__VA_ARGS__); \
     _p.p[1] = (long)BS_ARG_GET(2, ##__VA_ARGS__); \

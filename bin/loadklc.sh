@@ -18,8 +18,8 @@ sudo insmod klc_impl.ko
 
 sudo ${KLCTOOL} init
 sudo ${KLCTOOL} load bare spf/bare/spf_loader.[ARCH].bare
-sudo ${KLCTOOL} load spf -g __system -i kbase.spfmap spf/base/spfmap.spf
-sudo ${KLCTOOL} load spf -g __system -i kbase.khelper spf/khelper_klc.spf
-sudo ${KLCTOOL} load spf -g __system -i kbase.ksocket spf/ksocket_klc.spf
-sudo ${KLCTOOL} load spf -g __system -i kbase.hookspf spf/hookspf_klc.spf
+sudo ${KLCTOOL} load spf -n __system -i kbase.spfmap spf/base/spfmap.spf
+sudo ${KLCTOOL} load spf -n __system -i kbase.khelper spf/khelper_klc.spf
+sudo ${KLCTOOL} load spf -n __system -i kbase.ksocket spf/ksocket_klc.spf
+sudo ${KLCTOOL} load spf -n __system -i kbase.hookspf spf/hookspf_klc.spf
 
