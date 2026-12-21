@@ -155,55 +155,59 @@ static char * (*ulc_get_self_name)(void *self) = (void*)ULC_ID_GET_SELF_NAME;
 static int (*ulc_call_gw)(void *self, U32 slot, void *param) = (void*)ULC_ID_GW_CALL;
 static int (*ulc_self_ioctl)(void *self, int cmd, void *data) = (void*)ULC_ID_SELF_IOCTL;
 
-static int (*_ulc_idfunc_run)(void *self, U32 id, SPF_PARAM_S *p, BOOL_T global) = (void*)ULC_ID_IDFUNC_RUN;
-static int (*_ulc_namefunc_run)(void *self, char *name, SPF_PARAM_S *p, BOOL_T global) = (void*)ULC_ID_NAMEFUNC_RUN;
+static int (*_ulc_idfunc_run)(void *self, U32 id, SPF_PARAM_S *p, SPF_FUNC_SCOPE_E scope, SPF_FUNC_CACHE_S *c) = (void*)ULC_ID_IDFUNC_RUN;
+static int (*_ulc_namefunc_run)(void *self, char *name, SPF_PARAM_S *p, SPF_FUNC_SCOPE_E scope, SPF_FUNC_CACHE_S *c) = (void*)ULC_ID_NAMEFUNC_RUN;
 static int (*_ulc_evob_notify)(U32 event, SPF_PARAM_S *p) = (void*)ULC_ID_EVOB_NOTIFY;
 
-#define ulc_global_idfunc_run(_err_ret, _id, ...) ({ \
+#define _ULC_RUN_PARAM_FILL(_err_ret, ...) \
     SPF_PARAM_S _p = {0}; _p.bpf_ret = (_err_ret); \
     _p.p[0] = (long)BS_ARG_GET(1, ##__VA_ARGS__); \
     _p.p[1] = (long)BS_ARG_GET(2, ##__VA_ARGS__); \
     _p.p[2] = (long)BS_ARG_GET(3, ##__VA_ARGS__); \
     _p.p[3] = (long)BS_ARG_GET(4, ##__VA_ARGS__); \
-    _p.p[4] = (long)BS_ARG_GET(5, ##__VA_ARGS__); \
-    _ulc_idfunc_run(NULL, (_id), &_p, TRUE); \
-    _p.bpf_ret; \
-    })
-#define ulc_idfunc_run(...) ulc_global_idfunc_run(__VA_ARGS__)
+    _p.p[4] = (long)BS_ARG_GET(5, ##__VA_ARGS__)
 
-#define ulc_global_namefunc_run(_err_ret, _name, ...) ({ \
-    SPF_PARAM_S _p = {0}; _p.bpf_ret = (_err_ret); \
-    _p.p[0] = (long)BS_ARG_GET(1, ##__VA_ARGS__); \
-    _p.p[1] = (long)BS_ARG_GET(2, ##__VA_ARGS__); \
-    _p.p[2] = (long)BS_ARG_GET(3, ##__VA_ARGS__); \
-    _p.p[3] = (long)BS_ARG_GET(4, ##__VA_ARGS__); \
-    _p.p[4] = (long)BS_ARG_GET(5, ##__VA_ARGS__); \
-    _ulc_namefunc_run(NULL, (_name), &_p, TRUE); \
-    _p.bpf_ret; \
-    })
-#define ulc_namefunc_run(...) ulc_global_namefunc_run(__VA_ARGS__)
 
-#define ulc_group_idfunc_run(_err_ret, _id, ...) ({ \
-    SPF_PARAM_S _p = {0}; _p.bpf_ret = (_err_ret); \
-    _p.p[0] = (long)BS_ARG_GET(1, ##__VA_ARGS__); \
-    _p.p[1] = (long)BS_ARG_GET(2, ##__VA_ARGS__); \
-    _p.p[2] = (long)BS_ARG_GET(3, ##__VA_ARGS__); \
-    _p.p[3] = (long)BS_ARG_GET(4, ##__VA_ARGS__); \
-    _p.p[4] = (long)BS_ARG_GET(5, ##__VA_ARGS__); \
-    _ulc_idfunc_run(__g_spf_self, (_id), &_p, FALSE); \
+#define ulc_global_idfunc_run(_cache, _err_ret, _id, ...) ({ \
+    _ULC_RUN_PARAM_FILL(_err_ret, ##__VA_ARGS__); \
+    _ulc_idfunc_run(NULL, _id, &_p, ULC_FUNC_SCOPE_GLOBAL, _cache); \
     _p.bpf_ret; \
     })
 
-#define ulc_ns_namefunc_run(_err_ret, _name, ...) ({ \
-    SPF_PARAM_S _p = {0}; _p.bpf_ret = (_err_ret); \
-    _p.p[0] = (long)BS_ARG_GET(1, ##__VA_ARGS__); \
-    _p.p[1] = (long)BS_ARG_GET(2, ##__VA_ARGS__); \
-    _p.p[2] = (long)BS_ARG_GET(3, ##__VA_ARGS__); \
-    _p.p[3] = (long)BS_ARG_GET(4, ##__VA_ARGS__); \
-    _p.p[4] = (long)BS_ARG_GET(5, ##__VA_ARGS__); \
-    _ulc_namefunc_run(__g_spf_self, (_name), &_p, FALSE); \
+#define ulc_global_namefunc_run(_cache, _err_ret, _name, ...) ({ \
+    _ULC_RUN_PARAM_FILL(_err_ret, ##__VA_ARGS__); \
+    _ulc_namefunc_run(NULL, _name, &_p, ULC_FUNC_SCOPE_GLOBAL, _cache); \
     _p.bpf_ret; \
     })
+
+#define ulc_ns_idfunc_run(_cache, _err_ret, _id, ...) ({ \
+    _ULC_RUN_PARAM_FILL(_err_ret, ##__VA_ARGS__); \
+    _ulc_idfunc_run(__g_spf_self, _id, &_p, ULC_FUNC_SCOPE_NS, _cache); \
+    _p.bpf_ret; \
+    })
+
+#define ulc_ns_namefunc_run(_cache, _err_ret, _name, ...) ({ \
+    _ULC_RUN_PARAM_FILL(_err_ret, ##__VA_ARGS__); \
+    _ulc_namefunc_run(__g_spf_self, _name, &_p, ULC_FUNC_SCOPE_NS, _cache); \
+    _p.bpf_ret; \
+    })
+
+#define ulc_auto_idfunc_run(_cache, _err_ret, _id, ...) ({ \
+    _ULC_RUN_PARAM_FILL(_err_ret, ##__VA_ARGS__); \
+    _ulc_idfunc_run(__g_spf_self, _id, &_p, ULC_FUNC_SCOPE_AUTO, _cache); \
+    _p.bpf_ret; \
+    })
+
+#define ulc_auto_namefunc_run(_cache, _err_ret, _name, ...) ({ \
+    _ULC_RUN_PARAM_FILL(_err_ret, ##__VA_ARGS__); \
+    _ulc_namefunc_run(__g_spf_self, _name, &_p, ULC_FUNC_SCOPE_AUTO, _cache); \
+    _p.bpf_ret; \
+    })
+
+#define ulc_idfunc_run(_err_ret, _id, ...) ulc_auto_idfunc_run(NULL, _err_ret, _id, ##__VA_ARGS__)
+#define ulc_namefunc_run(_err_ret, _name, ...) ulc_auto_namefunc_run(NULL, _err_ret, _name, ##__VA_ARGS__)
+#define ulc_idfunc_crun(_cache, _err_ret, _id, ...) ulc_auto_idfunc_run(_cache, _err_ret, _id, ##__VA_ARGS__)
+#define ulc_namefunc_crun(_cache, _err_ret, _name, ...) ulc_auto_namefunc_run(_cache, _err_ret, _name, ##__VA_ARGS__)
 
 
 #define ulc_evob_notify(_dft_ret, _event, ...) ({ \

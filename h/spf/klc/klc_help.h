@@ -441,15 +441,6 @@ static __always_inline void KLCHLP_PrintL(char *str, int len)
     BPF_Print("%s", info);
 }
 
-static __always_inline void * _KLCHLP_GetGNameFunc(char *func_name)
-{
-    U64 ret = _klc_helper(KLCHELP_GET_NAME_FUNC, (long)func_name, 0, 0, 0);
-    if (ret == KLC_RET_ERR) {
-        return NULL;
-    }
-    return (void*)ret;
-}
-
 static __always_inline void * KLCHLP_GetFuncEntry(void *func)
 {
     return func;

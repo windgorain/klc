@@ -6,6 +6,7 @@
 #include "klcko_lib.h"
 #include "ko/utl/kmodinit_utl.h"
 #include "ko/ko_utl.h"
+#include "klcko_oscomp_mod.h"
 
 static KUTL_MODINIT_S g_klcko_oscomp_init[] = {
     {.name="netlink", .init=KlcKoNl_Init, .fini=KlcKoNl_Fini},

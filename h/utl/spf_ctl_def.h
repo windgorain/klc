@@ -21,7 +21,7 @@ enum {
     SPF_CTL_RUN_BYTECODE,       
     SPF_CTL_RUN_ID_FUNC,        
     SPF_CTL_RUN_NAME_FUNC,      
-    SPF_CTL_GET_NAME_FUNC,      
+    SPF_CTL_INVALID,            
     SPF_CTL_EVOB_NOTIFY,        
     SPF_CTL_SET_AGENT,          
     SPF_CTL_IOCTL,              

@@ -44,12 +44,6 @@ typedef u64  (*PF_KLC_HELPER)(u64 p1, u64 p2, u64 p3, u64 p4, u64 p5);
 int KlcKo_Init(void);
 void KlcKo_Fini(void);
 
-int KlcKoInline_Init(void);
-int KlcKoInline_InitSkb(void);
-int KlcKoInline_InitNetdev(void);
-int KlcKoInline_InitBottomHalf(void);
-int KlcKoInline_InitRefcount(void);
-
 int KlcKoNl_Init(void);
 void KlcKoNl_Fini(void);
 typedef int (*PF_KLCKO_NL_MSG)(int cmd, void *msg, int data_len, void *reply, int reply_size, OUT int *reply_len);

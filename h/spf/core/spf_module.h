@@ -13,10 +13,12 @@
 extern "C" {
 #endif
 
+extern SPF_MOD_INFO_S ___g_mod_info;
+
 
 
 #define SPF_MODINFO_DEF(_ver, _must_enable) \
-    static SPF_MOD_INFO_S ___g_mod_info = {.ver = (_ver), \
+    SPF_MOD_INFO_S ___g_mod_info = {.ver = (_ver), \
         .compile_time = __DATE__ " "  __TIME__, \
         .enable = (_must_enable), \
         .must_enable = (_must_enable), \

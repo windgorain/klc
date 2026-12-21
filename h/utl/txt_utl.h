@@ -33,8 +33,6 @@
 
 #define TXT_GET_SELF_OR_BLANK(_pstStr) (((_pstStr) == NULL) ? "" : (_pstStr))
 
-#define TXT_BLANK_CHARS " \t\r\n"
-
 #define TXT_SL(_x)  (sizeof(_x)-1)
 
 
@@ -232,6 +230,8 @@ extern char * TXT_Str2Translate(char *str, char *trans_char_sets, char *out, int
 
 
 char * TXT_Num2BitString(U64 v, int min_len, OUT char *str);
+
+int TXT_ParseNumOpString(char *op_str, int op_str_len, OUT U32 *out_num);
 
 
 #define TXT_SCAN_N_LINE_BEGIN(pszTxtBuf, uiBufLen, pszLine, uiLineLen) \

@@ -43,9 +43,6 @@ enum nf_inet_hooks {
 };
 #endif
 
-struct nf_hook_state;
-struct sk_buff;
-
 typedef struct {
     const struct nf_hook_state *state;
     struct sk_buff *skb;
